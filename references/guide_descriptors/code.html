@@ -1,0 +1,265 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Descriptors Guide — Taproot &amp; Descriptors Lab</title>
+  <script>
+    (function () {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      function applyTheme(e) {
+        document.documentElement.classList.toggle('dark', e.matches);
+      }
+      applyTheme(mq);
+      if (mq.addEventListener) mq.addEventListener('change', applyTheme);
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#8C4F00',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#F7931A',
+        'light-on-primary-container': '#1A1200',
+        'light-secondary': '#0055C7',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E0EBFF',
+        'light-on-secondary-container': '#002D6F',
+        'light-tertiary': '#00658F',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#D6F0FF',
+        'light-on-tertiary-container': '#00344C',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAFAFA',
+        'light-on-background': '#171717',
+        'light-surface': '#FAFAFA',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F4F5',
+        'light-surface-container': '#E4E4E7',
+        'light-surface-container-high': '#D4D4D8',
+        'light-on-surface': '#171717',
+        'light-on-surface-variant': '#52525B',
+        'light-outline': '#71717A',
+        'light-outline-variant': '#E4E4E7',
+        'dark-primary': '#FFB874',
+        'dark-on-primary': '#4B2800',
+        'dark-primary-container': '#F7931A',
+        'dark-on-primary-container': '#1A1200',
+        'dark-secondary': '#B0C6FF',
+        'dark-on-secondary': '#002D6F',
+        'dark-secondary-container': '#003F9A',
+        'dark-on-secondary-container': '#E0EBFF',
+        'dark-tertiary': '#86CFFF',
+        'dark-on-tertiary': '#00344C',
+        'dark-tertiary-container': '#004C6D',
+        'dark-on-tertiary-container': '#D6F0FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121212',
+        'dark-on-background': '#F4F4F5',
+        'dark-surface': '#121212',
+        'dark-surface-container-lowest': '#1A1A1A',
+        'dark-surface-container-low': '#242424',
+        'dark-surface-container': '#2E2E2E',
+        'dark-surface-container-high': '#3A3A3A',
+        'dark-on-surface': '#F4F4F5',
+        'dark-on-surface-variant': '#A1A1AA',
+        'dark-outline': '#71717A',
+        'dark-outline-variant': '#2E2E2E',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-sm': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'panel-expand': '200ms',
+        'avalanche-fade': '2000ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-expand': '0ms',
+        'avalanche-fade': '200ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-expand': 'cubic-bezier(0.2, 0, 0, 1)',
+        'avalanche-fade': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
+  <div class="min-h-[1024px] w-full flex flex-col items-center px-page-margin py-gutter-lg sm:py-gutter-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="w-full max-w-3xl flex flex-col gap-gutter-lg">
+
+      <!-- Contextual Guide Header -->
+      <header class="flex flex-col gap-gutter-sm">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <a href="/" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-secondary dark:text-dark-secondary hover:underline">
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-lg">Back to Lab</span>
+          </a>
+          <a href="/guide/taproot" class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+            <span data-design-text-token="label-sm">Taproot Guide</span>
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span aria-hidden="true" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-headline font-bold text-headline-md select-none" style="transform: rotate(14deg);">₿</span>
+            <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-headline text-display-lg-mobile sm:text-display-lg text-light-on-surface dark:text-dark-on-surface text-balance">Descriptors Guide</h1>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant">BIP-380 · BIP-386</span>
+        </div>
+
+        <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty max-w-prose">Why a bare xpub is ambiguous, how output descriptors encode script type and origin, and how watch-only wallets verify them.</p>
+      </header>
+
+      <!-- Main Guide Sections -->
+      <main class="flex flex-col gap-gutter-md">
+
+        <!-- Section 1: Why a bare xpub fails -->
+        <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Why a Bare xpub Fails</h2>
+            <span data-design-text-token="label-sm" class="shrink-0 font-label text-label-sm px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant">Ambiguity</span>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty max-w-prose">
+            An extended public key (xpub) only encodes public key material and chain code. By itself, it never tells a wallet whether to derive Legacy (1...), Nested SegWit (3...), Native SegWit (bc1q...), or Taproot (bc1p...) addresses, or which master fingerprint signed it.
+          </p>
+        </article>
+
+        <!-- Section 2: Descriptor Syntax -->
+        <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Descriptor Syntax</h2>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant">tr(...)</span>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty max-w-prose">
+            Output descriptors make address derivation unambiguous. Every piece of the string specifies an exact rule for generating scripts.
+          </p>
+
+          <div class="rounded bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-sm border border-light-outline-variant dark:border-dark-outline-variant">
+            <code data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface break-all tabular-nums">tr([73c5da0a/86h/0h/0h]xpub6BgBgsespWvERF3LHQu6CnqdvfEvtMcQjYrcRzx53QJjSxarj2afYWcLteoGVky7D3UKDP9QyrLprQ3VCECoY49yfdDEHGCtMMj92pReUsQ/0/*)#8f2p4x9a</code>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+            <div class="rounded bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-sm border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs">
+              <code data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary dark:text-dark-primary">tr(...)</code>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Taproot script wrapper (BIP-386).</span>
+            </div>
+            <div class="rounded bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-sm border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs">
+              <code data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary dark:text-dark-primary">[73c5da0a/86h/0h/0h]</code>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Master fingerprint and hardened BIP-86 origin.</span>
+            </div>
+            <div class="rounded bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-sm border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs">
+              <code data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary dark:text-dark-primary">/0/*</code>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Receive chain wildcard for sequential addresses.</span>
+            </div>
+            <div class="rounded bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-sm border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs">
+              <code data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary dark:text-dark-primary">#8f2p4x9a</code>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">8-character BIP-380 error-detecting checksum.</span>
+            </div>
+          </div>
+
+          <div class="rounded bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-sm border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">Common Syntax Variants: &#39; and &lt;0;1&gt;</span>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+              You will often see an apostrophe (<code class="font-mono text-mono-sm">86&#39;/0&#39;/0&#39;</code>) instead of <code class="font-mono text-mono-sm">h</code> for hardened steps, or <code class="font-mono text-mono-sm">/&lt;0;1&gt;/*</code> (BIP-389) to bundle receive (<code class="font-mono text-mono-sm">0</code>) and change (<code class="font-mono text-mono-sm">1</code>) chains in one descriptor.
+            </p>
+          </div>
+        </article>
+
+        <!-- Section 3: Checksum & Watch-Only -->
+        <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Checksum &amp; Watch-Only Wallets</h2>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant">BIP-380</span>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty max-w-prose">
+            The trailing 8-character checksum detects typos, swapped characters, or truncated pastes before a watch-only wallet imports the descriptor. Because a Taproot descriptor contains only public keys and derivation metadata, you can safely monitor balances and build unsigned PSBTs without exposing private keys.
+          </p>
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-xs border-t border-light-outline-variant dark:border-dark-outline-variant">
+            <a href="/guide/build/descriptor-checksum" class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-secondary dark:text-dark-secondary hover:underline">
+              <span data-design-text-token="label-sm">Inspect descriptor-checksum implementation</span>
+              <span class="material-symbols-outlined text-title-sm" aria-hidden="true">code</span>
+            </a>
+          </div>
+        </article>
+
+      </main>
+
+      <!-- Small Footer Line -->
+      <footer class="pt-gutter-sm pb-gutter-lg text-center">
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          100% client-side learning tool — keys are ephemeral in memory and not for real funds.
+        </p>
+      </footer>
+
+    </div>
+  </div>
+
+
+</body></html>
