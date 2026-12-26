@@ -1,10 +1,7 @@
-import { useCallback, useMemo, useState } from "react";
+import { useMemo } from "react";
 
 import { DerivationPathReadonly } from "@/components/controls/DerivationPathReadonly";
-import {
-  EntropyControls,
-  type EntropySource,
-} from "@/components/controls/EntropyControls";
+import { EntropyControls } from "@/components/controls/EntropyControls";
 import { PassphraseControl } from "@/components/controls/PassphraseControl";
 import { AccountKeySteps } from "@/components/pipeline/AccountKeySteps";
 import {
@@ -33,27 +30,7 @@ import {
   seedToHex,
   seedUsesPassphrase,
 } from "@/crypto/seed";
-import {
-  DICE_MIN_ROLLS,
-  entropyFromDiceRolls,
-  sanitizeDiceRolls,
-} from "@/crypto/dice-entropy";
-import {
-  entropyBitCount,
-  entropyToHex,
-  formatChecksumBits,
-  generateRandomEntropy,
-  type EntropyBitLength,
-} from "@/crypto/entropy";
-import {
-  flipEntropyBit,
-  formatBitFlipMessage,
-  randomBitIndex,
-} from "@/crypto/flip-bit";
-import {
-  normalizeHexEntropyInput,
-  parseHexEntropyInput,
-} from "@/crypto/hex-entropy";
+import { entropyBitCount, entropyToHex, formatChecksumBits } from "@/crypto/entropy";
 import {
   entropyToMnemonicPhrase,
   formatElevenBitGroups,
@@ -64,123 +41,8 @@ import {
   usePipelineAvalanche,
   type AvalancheCardConfig,
 } from "@/hooks/use-pipeline-avalanche";
+import { useLabSession } from "@/contexts/lab-session";
 import { routes } from "@/routes";
-
-function useEntropyPipeline(initialBits: EntropyBitLength = 128) {
-  const [source, setSource] = useState<EntropySource>("random");
-  const [bitLength, setBitLength] = useState<EntropyBitLength>(initialBits);
-  const [randomEntropy, setRandomEntropy] = useState(() =>
-    generateRandomEntropy(initialBits),
-  );
-  const [hexInput, setHexInput] = useState("");
-  const [diceInput, setDiceInput] = useState("");
-  const [flipReport, setFlipReport] = useState<string | null>(null);
-
-  const hexParsed = useMemo(() => parseHexEntropyInput(hexInput), [hexInput]);
-  const diceRolls = useMemo(() => sanitizeDiceRolls(diceInput), [diceInput]);
-
-  const displayBitLength = useMemo((): EntropyBitLength => {
-    if (source === "hex" && hexParsed.ok) {
-      return hexParsed.bitLength;
-    }
-    return bitLength;
-  }, [source, hexParsed, bitLength]);
-
-  const entropy = useMemo((): Uint8Array | null => {
-    if (source === "random") {
-      return randomEntropy;
-    }
-    if (source === "hex") {
-      return hexParsed.ok ? hexParsed.entropy : null;
-    }
-    return entropyFromDiceRolls(diceRolls, bitLength);
-  }, [source, randomEntropy, hexParsed, diceRolls, bitLength]);
-
-  const setLength = useCallback(
-    (length: EntropyBitLength) => {
-      setBitLength(length);
-      if (source === "random") {
-        setRandomEntropy(generateRandomEntropy(length));
-      }
-    },
-    [source],
-  );
-
-  const regenerate = useCallback(() => {
-    const next = generateRandomEntropy(displayBitLength);
-    setRandomEntropy(next);
-    if (source === "hex") {
-      setHexInput(entropyToHex(next));
-    }
-  }, [source, displayBitLength]);
-
-  const changeSource = useCallback(
-    (next: EntropySource) => {
-      setSource(next);
-      if (next === "random") {
-        setRandomEntropy(generateRandomEntropy(bitLength));
-      }
-    },
-    [bitLength],
-  );
-
-  const normalizedHex = useMemo(
-    () => normalizeHexEntropyInput(hexInput),
-    [hexInput],
-  );
-  const hexShowError = source === "hex" && !hexParsed.ok;
-  const hexStatusLabel = useMemo(() => {
-    if (hexParsed.ok) {
-      return `${hexParsed.bitLength} bits detected`;
-    }
-    return `${normalizedHex.length} chars`;
-  }, [hexParsed, normalizedHex.length]);
-
-  const handleDiceInputChange = useCallback((value: string) => {
-    const cleaned = sanitizeDiceRolls(value);
-    setDiceInput(cleaned !== value ? cleaned : value);
-  }, []);
-
-  const flipAtBit = useCallback(
-    (bitIndex: number) => {
-      if (!entropy) {
-        return;
-      }
-      const flipped = flipEntropyBit(entropy, bitIndex);
-      setSource("hex");
-      setHexInput(entropyToHex(flipped.entropy));
-      setFlipReport(formatBitFlipMessage(flipped.bitIndex));
-    },
-    [entropy],
-  );
-
-  const flipRandomBit = useCallback(() => {
-    if (!entropy) {
-      return;
-    }
-    flipAtBit(randomBitIndex(entropy));
-  }, [entropy, flipAtBit]);
-
-  return {
-    source,
-    changeSource,
-    bitLength: displayBitLength,
-    setLength,
-    regenerate,
-    entropy,
-    hexInput,
-    setHexInput,
-    hexShowError,
-    hexStatusLabel,
-    diceInput,
-    handleDiceInputChange,
-    diceRollCount: diceRolls.length,
-    diceMinRolls: DICE_MIN_ROLLS[bitLength],
-    flipReport,
-    flipAtBit,
-    flipRandomBit,
-  };
-}
 
 function PipelineEmptyState() {
   return (
@@ -199,8 +61,9 @@ function PipelineEmptyState() {
 }
 
 export function HomePage() {
-  const [passphrase, setPassphrase] = useState("");
   const {
+    passphrase,
+    setPassphrase,
     source,
     changeSource,
     bitLength,
@@ -218,7 +81,7 @@ export function HomePage() {
     flipReport,
     flipAtBit,
     flipRandomBit,
-  } = useEntropyPipeline(128);
+  } = useLabSession();
 
   const hex = entropy ? entropyToHex(entropy) : "";
   const bits = entropy ? entropyBitCount(entropy) : bitLength;
@@ -312,7 +175,7 @@ export function HomePage() {
     descriptor,
   ]);
 
-  const { cardStates, announcement } = usePipelineAvalanche({
+  const { cardStates, announcement, announcementRevision } = usePipelineAvalanche({
     cards: avalancheCards,
     passphrase,
     entropyFingerprint: hex,
@@ -354,7 +217,12 @@ export function HomePage() {
       <PassphraseControl value={passphrase} onChange={setPassphrase} />
       <DerivationPathReadonly />
 
-      <p className="sr-only" aria-live="polite" aria-atomic="true">
+      <p
+        key={announcementRevision}
+        className="sr-only"
+        aria-live="polite"
+        aria-atomic="true"
+      >
         {announcement}
       </p>
 

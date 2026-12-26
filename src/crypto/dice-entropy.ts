@@ -11,6 +11,18 @@ export function sanitizeDiceRolls(input: string): string {
   return input.replace(/[^1-6]/g, "");
 }
 
+/** Fills the minimum roll count with uniform 1–6 digits (Regenerate in Dice mode). */
+export function generateRandomDiceRolls(bitLength: EntropyBitLength): string {
+  const count = DICE_MIN_ROLLS[bitLength];
+  const bytes = new Uint8Array(count);
+  crypto.getRandomValues(bytes);
+  let rolls = "";
+  for (let i = 0; i < count; i++) {
+    rolls += String(1 + (bytes[i]! % 6));
+  }
+  return rolls;
+}
+
 export function diceRollsFromInput(input: string): string {
   return sanitizeDiceRolls(input);
 }

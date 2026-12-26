@@ -12,5 +12,9 @@ function routePathFromModule(modulePath: string): string {
 export const guideMdxRoutes = Object.fromEntries(
   Object.entries(guideModules)
     .filter(([modulePath]) => !modulePath.includes("__fixtures__"))
+    .filter(
+      ([modulePath]) =>
+        !import.meta.env.PROD || !modulePath.endsWith("/demo.mdx"),
+    )
     .map(([modulePath, module]) => [routePathFromModule(modulePath), module.default]),
 ) as Record<string, ComponentType>;

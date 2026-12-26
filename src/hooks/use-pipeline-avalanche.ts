@@ -56,6 +56,7 @@ export function usePipelineAvalanche({
     {},
   );
   const [announcement, setAnnouncement] = useState("");
+  const [announcementRevision, setAnnouncementRevision] = useState(0);
 
   useEffect(() => {
     if (cards.length === 0) {
@@ -112,14 +113,16 @@ export function usePipelineAvalanche({
     }
 
     setCardStates(nextStates);
+    let nextAnnouncement = "";
     if (passphraseOnly) {
-      setAnnouncement(
-        "Passphrase updated. Cards 1 and 2 unchanged; seed and downstream cards updated.",
-      );
+      nextAnnouncement =
+        "Passphrase updated. Cards 1 and 2 unchanged; seed and downstream cards updated.";
     } else if (changedCards > 0) {
-      setAnnouncement(
-        `Pipeline updated. ${changedCards} card${changedCards === 1 ? "" : "s"} show highlighted changes.`,
-      );
+      nextAnnouncement = `Pipeline updated. ${changedCards} card${changedCards === 1 ? "" : "s"} show highlighted changes.`;
+    }
+    if (nextAnnouncement) {
+      setAnnouncement(nextAnnouncement);
+      setAnnouncementRevision((n) => n + 1);
     }
 
     previousValuesRef.current = current;
@@ -128,5 +131,5 @@ export function usePipelineAvalanche({
     previousMnemonicRef.current = mnemonicFingerprint;
   }, [cards, passphrase, entropyFingerprint, mnemonicFingerprint]);
 
-  return { cardStates, announcement };
+  return { cardStates, announcement, announcementRevision };
 }
