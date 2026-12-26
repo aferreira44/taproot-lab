@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-background: #fafafa;
+  --color-foreground: #171717;
+  --color-primary: #8c4f00;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #0055c7;
+  --color-secondary-foreground: #ffffff;
+  --color-muted: #f4f4f5;
+  --color-muted-foreground: #52525b;
+  --color-border: #e4e4e7;
+  --color-card: #ffffff;
+  --color-card-foreground: #171717;
+  --color-accent: #f7931a;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-background: #121212;
+    --color-foreground: #f4f4f5;
+    --color-primary: #ffb874;
+    --color-primary-foreground: #4b2800;
+    --color-secondary: #b0c6ff;
+    --color-secondary-foreground: #002d6f;
+    --color-muted: #242424;
+    --color-muted-foreground: #a1a1aa;
+    --color-border: #2e2e2e;
+    --color-card: #1a1a1a;
+    --color-card-foreground: #f4f4f5;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    margin: 0;
+    min-height: 100dvh;
+  }
+}
