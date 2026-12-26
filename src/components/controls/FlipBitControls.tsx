@@ -76,8 +76,9 @@ export function FlipBitControls({
           <p className="text-muted-foreground text-xs">
             Click any bit to flip it and update the pipeline.
           </p>
+          <div className="max-w-full overflow-x-auto">
           <div
-            className="grid gap-1"
+            className="grid min-w-0 gap-1"
             style={{
               gridTemplateColumns: "repeat(16, minmax(0, 1fr))",
             }}
@@ -98,6 +99,7 @@ export function FlipBitControls({
                 {bit}
               </button>
             ))}
+          </div>
           </div>
         </li>
       ) : null}

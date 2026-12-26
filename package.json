@@ -34,6 +34,7 @@
     "tailwind-merge": "^3.3.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^9.28.0",
     "@mdx-js/rollup": "^3.1.1",
     "@playwright/test": "^1.52.0",

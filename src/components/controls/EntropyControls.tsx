@@ -150,7 +150,7 @@ export function EntropyControls({
             autoComplete="off"
             value={hexInput}
             placeholder="Paste 32 or 64 hex characters…"
-            className="border-border bg-muted focus:border-primary focus:ring-primary/30 w-full rounded-md border px-3 py-2 font-mono text-sm focus:ring-1 focus:outline-none"
+            className="border-border bg-muted focus:border-primary focus:ring-primary/30 w-full rounded-md border px-3 py-2 font-mono text-sm focus:ring-2 focus:outline-none"
             onChange={(event) => onHexInputChange(event.target.value)}
           />
           {hexShowError ? (
@@ -182,7 +182,7 @@ export function EntropyControls({
             autoComplete="off"
             value={diceInput}
             placeholder="Type digits 1–6 (e.g. 426153…)"
-            className="border-border bg-muted focus:border-primary focus:ring-primary/30 w-full rounded-md border px-3 py-2 font-mono text-sm focus:ring-1 focus:outline-none"
+            className="border-border bg-muted focus:border-primary focus:ring-primary/30 w-full rounded-md border px-3 py-2 font-mono text-sm focus:ring-2 focus:outline-none"
             onChange={(event) => onDiceInputChange(event.target.value)}
           />
           <div
