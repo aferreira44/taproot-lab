@@ -30,7 +30,11 @@ import {
   seedToHex,
   seedUsesPassphrase,
 } from "@/crypto/seed";
-import { entropyBitCount, entropyToHex, formatChecksumBits } from "@/crypto/entropy";
+import {
+  entropyBitCount,
+  entropyToHex,
+  formatChecksumBits,
+} from "@/crypto/entropy";
 import {
   entropyToMnemonicPhrase,
   formatElevenBitGroups,
@@ -175,12 +179,13 @@ export function HomePage() {
     descriptor,
   ]);
 
-  const { cardStates, announcement, announcementRevision } = usePipelineAvalanche({
-    cards: avalancheCards,
-    passphrase,
-    entropyFingerprint: hex,
-    mnemonicFingerprint: mnemonic,
-  });
+  const { cardStates, announcement, announcementRevision } =
+    usePipelineAvalanche({
+      cards: avalancheCards,
+      passphrase,
+      entropyFingerprint: hex,
+      mnemonicFingerprint: mnemonic,
+    });
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
