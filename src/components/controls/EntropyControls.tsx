@@ -45,19 +45,22 @@ export function EntropyControls({
   diceMinRolls,
   onRegenerate,
 }: EntropyControlsProps) {
-  const diceProgress = Math.min(100, Math.round((diceRollCount / diceMinRolls) * 100));
+  const diceProgress = Math.min(
+    100,
+    Math.round((diceRollCount / diceMinRolls) * 100),
+  );
 
   return (
     <section
       aria-label="Entropy controls"
-      className="border-border bg-card flex flex-col gap-4 rounded-lg border p-4"
+      className="border-border bg-card flex flex-col gap-4 rounded-lg border p-4 shadow-none"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <div
             role="tablist"
             aria-label="Entropy source"
-            className="border-border bg-muted/40 inline-flex gap-1 rounded-md border p-1"
+            className="border-border bg-muted inline-flex gap-1 rounded-md border p-1"
           >
             {SOURCES.map(({ id, label }) => (
               <button
@@ -82,7 +85,7 @@ export function EntropyControls({
             role="group"
             aria-label="Entropy bit length"
             className={cn(
-              "border-border bg-muted/40 inline-flex gap-1 rounded-md border p-1",
+              "border-border bg-muted inline-flex gap-1 rounded-md border p-1",
               lengthControlDisabled && "opacity-50",
             )}
           >
@@ -107,7 +110,12 @@ export function EntropyControls({
           </div>
         </div>
 
-        <Button type="button" size="sm" className="gap-2" onClick={onRegenerate}>
+        <Button
+          type="button"
+          size="sm"
+          className="gap-2"
+          onClick={onRegenerate}
+        >
           <RefreshCw className="size-4" aria-hidden />
           Regenerate
         </Button>
@@ -122,7 +130,9 @@ export function EntropyControls({
             <span className="text-muted-foreground text-xs font-medium">
               Hex entropy (32 or 64 hex chars)
             </span>
-            <span className="text-secondary text-xs font-medium tabular-nums">{hexStatusLabel}</span>
+            <span className="text-secondary text-xs font-medium tabular-nums">
+              {hexStatusLabel}
+            </span>
           </label>
           <input
             id="hex-entropy-input"
@@ -131,7 +141,7 @@ export function EntropyControls({
             autoComplete="off"
             value={hexInput}
             placeholder="Paste 32 or 64 hex characters…"
-            className="border-border bg-muted/40 focus:border-primary focus:ring-primary/30 w-full rounded-md border px-3 py-2 font-mono text-sm focus:ring-1 focus:outline-none"
+            className="border-border bg-muted focus:border-primary focus:ring-primary/30 w-full rounded-md border px-3 py-2 font-mono text-sm focus:ring-1 focus:outline-none"
             onChange={(event) => onHexInputChange(event.target.value)}
           />
           {hexShowError ? (
@@ -163,7 +173,7 @@ export function EntropyControls({
             autoComplete="off"
             value={diceInput}
             placeholder="Type digits 1–6 (e.g. 426153…)"
-            className="border-border bg-muted/40 focus:border-primary focus:ring-primary/30 w-full rounded-md border px-3 py-2 font-mono text-sm focus:ring-1 focus:outline-none"
+            className="border-border bg-muted focus:border-primary focus:ring-primary/30 w-full rounded-md border px-3 py-2 font-mono text-sm focus:ring-1 focus:outline-none"
             onChange={(event) => onDiceInputChange(event.target.value)}
           />
           <div
@@ -175,7 +185,7 @@ export function EntropyControls({
             aria-label="Dice rolls toward minimum"
           >
             <div
-              className="bg-primary h-full transition-[width] duration-200"
+              className="bg-primary-container h-full transition-[width] duration-200"
               style={{ width: `${diceProgress}%` }}
             />
           </div>

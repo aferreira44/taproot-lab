@@ -4,7 +4,7 @@
 
 **Blocked by:** 09
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] `/guide/taproot` explains Schnorr, Key-path vs Script-path, MAST and parity
 - [ ] `/guide/descriptors` explains why a bare xpub fails, descriptor syntax, the checksum and watch-only use; it mentions the `'` and `<0;1>` variants

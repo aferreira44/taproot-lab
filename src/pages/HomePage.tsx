@@ -1,9 +1,19 @@
 import { useCallback, useMemo, useState } from "react";
 
+import { DerivationPathReadonly } from "@/components/controls/DerivationPathReadonly";
 import { EntropyControls, type EntropySource } from "@/components/controls/EntropyControls";
+import { PassphraseControl } from "@/components/controls/PassphraseControl";
+import { AccountKeySteps } from "@/components/pipeline/AccountKeySteps";
 import { PipelineCard } from "@/components/pipeline/PipelineCard";
 import { PipelineConnector } from "@/components/pipeline/PipelineConnector";
-import { entropyCodeSource, mnemonicCodeSource } from "@/crypto/code-sources";
+import { deriveAccountKeyFromSeed } from "@/crypto/account";
+import {
+  accountCodeSource,
+  entropyCodeSource,
+  mnemonicCodeSource,
+  seedCodeSource,
+} from "@/crypto/code-sources";
+import { mnemonicToSeedBytes, seedToHex, seedUsesPassphrase } from "@/crypto/seed";
 import {
   DICE_MIN_ROLLS,
   entropyFromDiceRolls,
@@ -122,6 +132,7 @@ function PipelineEmptyState() {
 }
 
 export function HomePage() {
+  const [passphrase, setPassphrase] = useState("");
   const {
     source,
     changeSource,
@@ -148,6 +159,19 @@ export function HomePage() {
     ? formatElevenBitGroups(mnemonicElevenBitGroups(entropy))
     : "";
 
+  const seed = useMemo(() => {
+    if (!entropy || !mnemonic) return null;
+    return mnemonicToSeedBytes(mnemonic, passphrase);
+  }, [entropy, mnemonic, passphrase]);
+
+  const seedHex = seed ? seedToHex(seed) : "";
+  const passphraseActive = seedUsesPassphrase(passphrase);
+
+  const account = useMemo(() => {
+    if (!seed) return null;
+    return deriveAccountKeyFromSeed(seed);
+  }, [seed]);
+
   return (
     <div className="flex flex-col gap-6">
       <header className="space-y-1">
@@ -173,6 +197,9 @@ export function HomePage() {
         diceMinRolls={diceMinRolls}
         onRegenerate={regenerate}
       />
+
+      <PassphraseControl value={passphrase} onChange={setPassphrase} />
+      <DerivationPathReadonly />
 
       {entropy ? (
         <div aria-label="Taproot derivation pipeline" className="flex flex-col gap-2">
@@ -217,6 +244,66 @@ export function HomePage() {
             }
             codeSource={mnemonicCodeSource}
           />
+
+          <PipelineConnector />
+
+          <PipelineCard
+            cardId="seed"
+            title="3. Seed"
+            badge={passphraseActive ? "passphrase" : "no passphrase"}
+            whyHref={routes.guideTaproot}
+            primaryValues={[
+              { label: "Seed (hex)", value: seedHex, copyValue: seedHex },
+              {
+                label: "Passphrase",
+                value: passphraseActive ? "enabled" : "none",
+                copyValue: passphraseActive ? passphrase : "",
+              },
+            ]}
+            stepsContent={
+              <div className="flex flex-col gap-2 text-xs">
+                <p>
+                  <span className="text-muted-foreground font-medium">PBKDF2-HMAC-SHA512</span>{" "}
+                  with salt <code className="font-mono">mnemonic || passphrase</code> (NFKD), 2048
+                  rounds.
+                </p>
+                <p>
+                  <span className="text-muted-foreground font-medium">Mnemonic:</span>{" "}
+                  <span className="font-mono">{mnemonic}</span>
+                </p>
+                <p>
+                  <span className="text-muted-foreground font-medium">Passphrase:</span>{" "}
+                  {passphraseActive ? (
+                    <span className="font-mono">{passphrase}</span>
+                  ) : (
+                    <span className="text-muted-foreground">(empty)</span>
+                  )}
+                </p>
+              </div>
+            }
+            codeSource={seedCodeSource}
+          />
+
+          <PipelineConnector />
+
+          {account ? (
+            <PipelineCard
+              cardId="account-key"
+              title="4. Account key"
+              badge="BIP-86"
+              whyHref={routes.guideDescriptors}
+              primaryValues={[
+                { label: "Account xpub", value: account.accountXpub, copyValue: account.accountXpub },
+                {
+                  label: "Master fingerprint",
+                  value: account.masterFingerprint,
+                  copyValue: account.masterFingerprint,
+                },
+              ]}
+              stepsContent={<AccountKeySteps account={account} />}
+              codeSource={accountCodeSource}
+            />
+          ) : null}
         </div>
       ) : (
         <PipelineEmptyState />

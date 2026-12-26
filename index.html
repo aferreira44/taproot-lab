@@ -3,9 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#121212" />
+    <meta id="theme-color-meta" name="theme-color" content="#fafafa" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>Taproot &amp; Descriptors Lab</title>
+    <script>
+      (function () {
+        var meta = document.getElementById("theme-color-meta");
+        var mq = window.matchMedia("(prefers-color-scheme: dark)");
+        function applyTheme(e) {
+          var dark = e.matches;
+          document.documentElement.classList.toggle("dark", dark);
+          if (meta) meta.setAttribute("content", dark ? "#121212" : "#fafafa");
+        }
+        applyTheme(mq);
+        if (mq.addEventListener) mq.addEventListener("change", applyTheme);
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

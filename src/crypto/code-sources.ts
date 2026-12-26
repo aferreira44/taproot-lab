@@ -1,5 +1,9 @@
+import accountModuleSource from "@/crypto/account.ts?raw";
 import entropyModuleSource from "@/crypto/entropy.ts?raw";
 import mnemonicModuleSource from "@/crypto/mnemonic.ts?raw";
+import seedModuleSource from "@/crypto/seed.ts?raw";
 
 export const entropyCodeSource = entropyModuleSource;
 export const mnemonicCodeSource = mnemonicModuleSource;
+export const seedCodeSource = seedModuleSource;
+export const accountCodeSource = accountModuleSource;
