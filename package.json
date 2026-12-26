@@ -20,6 +20,7 @@
     "@fontsource/inter": "^6.0.0",
     "@fontsource/jetbrains-mono": "^6.0.0",
     "@mdx-js/react": "^3.1.1",
+    "@noble/curves": "^2.5.2",
     "@noble/hashes": "^2.5.1",
     "@radix-ui/react-slot": "^1.2.3",
     "@scure/bip32": "^2.5.0",

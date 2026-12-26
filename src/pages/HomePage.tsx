@@ -7,13 +7,16 @@ import {
 } from "@/components/controls/EntropyControls";
 import { PassphraseControl } from "@/components/controls/PassphraseControl";
 import { AccountKeySteps } from "@/components/pipeline/AccountKeySteps";
+import { AddressSteps } from "@/components/pipeline/AddressSteps";
 import { DescriptorSteps } from "@/components/pipeline/DescriptorSteps";
 import { PipelineCard } from "@/components/pipeline/PipelineCard";
 import { PipelineConnector } from "@/components/pipeline/PipelineConnector";
 import { deriveAccountKeyFromSeed } from "@/crypto/account";
+import { deriveTaprootReceiveAddress } from "@/crypto/taproot-address";
 import {
   accountCodeSource,
   descriptorChecksumCodeSource,
+  taprootAddressCodeSource,
   entropyCodeSource,
   mnemonicCodeSource,
   seedCodeSource,
@@ -195,6 +198,11 @@ export function HomePage() {
     return deriveAccountKeyFromSeed(seed);
   }, [seed]);
 
+  const receiveAddress = useMemo(() => {
+    if (!account) return null;
+    return deriveTaprootReceiveAddress(account.accountXprv);
+  }, [account]);
+
   const descriptor = useMemo(() => {
     if (!account) return null;
     return bip86TaprootReceiveDescriptor(account);
@@ -361,35 +369,62 @@ export function HomePage() {
                 codeSource={accountCodeSource}
               />
 
-              {descriptor ? (
+              {receiveAddress ? (
                 <>
                   <PipelineConnector />
 
                   <PipelineCard
-                    cardId="descriptor"
-                    title="6. Descriptor"
-                    badge="BIP-380 · Watch-only"
-                    whyHref={routes.guideDescriptors}
+                    cardId="address"
+                    title="5. Address"
+                    badge="Bech32m · P2TR"
+                    whyHref={routes.guideTaproot}
                     primaryValues={[
                       {
-                        label: "Descriptor",
-                        value: descriptor.full,
-                        copyValue: descriptor.full,
+                        label: "Taproot address",
+                        value: receiveAddress.address,
+                        copyValue: receiveAddress.address,
                       },
                       {
-                        label: "Checksum",
-                        value: descriptor.checksum,
-                        copyValue: descriptor.checksum,
+                        label: "Output key",
+                        value: receiveAddress.outputKeyHex,
+                        copyValue: receiveAddress.outputKeyHex,
                       },
                     ]}
-                    stepsContent={
-                      <DescriptorSteps
-                        descriptor={descriptor}
-                        masterFingerprint={account.masterFingerprint}
-                      />
-                    }
-                    codeSource={descriptorChecksumCodeSource}
+                    stepsContent={<AddressSteps address={receiveAddress} />}
+                    codeSource={taprootAddressCodeSource}
                   />
+
+                  {descriptor ? (
+                    <>
+                      <PipelineConnector />
+
+                      <PipelineCard
+                        cardId="descriptor"
+                        title="6. Descriptor"
+                        badge="BIP-380 · Watch-only"
+                        whyHref={routes.guideDescriptors}
+                        primaryValues={[
+                          {
+                            label: "Descriptor",
+                            value: descriptor.full,
+                            copyValue: descriptor.full,
+                          },
+                          {
+                            label: "Checksum",
+                            value: descriptor.checksum,
+                            copyValue: descriptor.checksum,
+                          },
+                        ]}
+                        stepsContent={
+                          <DescriptorSteps
+                            descriptor={descriptor}
+                            masterFingerprint={account.masterFingerprint}
+                          />
+                        }
+                        codeSource={descriptorChecksumCodeSource}
+                      />
+                    </>
+                  ) : null}
                 </>
               ) : null}
             </>
