@@ -7,6 +7,15 @@ import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
+  build: {
+    assetsInlineLimit: 0,
+  },
+  preview: {
+    headers: {
+      "Content-Security-Policy":
+        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self'; img-src 'self' data:; worker-src 'self'; manifest-src 'self'; base-uri 'self'; frame-ancestors 'none'",
+    },
+  },
   plugins: [
     { enforce: "pre", ...mdx() },
     react(),

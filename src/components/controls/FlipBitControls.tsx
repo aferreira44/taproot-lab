@@ -90,7 +90,7 @@ export function FlipBitControls({
                 className={cn(
                   "h-6 rounded-sm border font-mono text-xs tabular-nums",
                   bit
-                    ? "bg-primary-container text-primary-container-foreground border-primary/30"
+                    ? "bg-primary-container text-on-primary-container border-primary/30"
                     : "bg-card text-foreground border-border",
                 )}
                 aria-label={`Flip bit ${index} (currently ${bit})`}

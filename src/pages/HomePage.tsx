@@ -427,7 +427,7 @@ export function HomePage() {
               {
                 label: "Passphrase",
                 value: passphraseActive ? "enabled" : "none",
-                copyValue: passphraseActive ? passphrase : "",
+                copyValue: passphraseActive ? "enabled" : "none",
               },
             ]}
             stepsContent={

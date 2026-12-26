@@ -6,19 +6,7 @@
     <meta id="theme-color-meta" name="theme-color" content="#fafafa" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>Taproot &amp; Descriptors Lab</title>
-    <script>
-      (function () {
-        var meta = document.getElementById("theme-color-meta");
-        var mq = window.matchMedia("(prefers-color-scheme: dark)");
-        function applyTheme(e) {
-          var dark = e.matches;
-          document.documentElement.classList.toggle("dark", dark);
-          if (meta) meta.setAttribute("content", dark ? "#121212" : "#fafafa");
-        }
-        applyTheme(mq);
-        if (mq.addEventListener) mq.addEventListener("change", applyTheme);
-      })();
-    </script>
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <div id="root"></div>
