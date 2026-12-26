@@ -1,19 +1,29 @@
 import { useCallback, useMemo, useState } from "react";
 
 import { DerivationPathReadonly } from "@/components/controls/DerivationPathReadonly";
-import { EntropyControls, type EntropySource } from "@/components/controls/EntropyControls";
+import {
+  EntropyControls,
+  type EntropySource,
+} from "@/components/controls/EntropyControls";
 import { PassphraseControl } from "@/components/controls/PassphraseControl";
 import { AccountKeySteps } from "@/components/pipeline/AccountKeySteps";
+import { DescriptorSteps } from "@/components/pipeline/DescriptorSteps";
 import { PipelineCard } from "@/components/pipeline/PipelineCard";
 import { PipelineConnector } from "@/components/pipeline/PipelineConnector";
 import { deriveAccountKeyFromSeed } from "@/crypto/account";
 import {
   accountCodeSource,
+  descriptorChecksumCodeSource,
   entropyCodeSource,
   mnemonicCodeSource,
   seedCodeSource,
 } from "@/crypto/code-sources";
-import { mnemonicToSeedBytes, seedToHex, seedUsesPassphrase } from "@/crypto/seed";
+import { bip86TaprootReceiveDescriptor } from "@/crypto/descriptor-checksum";
+import {
+  mnemonicToSeedBytes,
+  seedToHex,
+  seedUsesPassphrase,
+} from "@/crypto/seed";
 import {
   DICE_MIN_ROLLS,
   entropyFromDiceRolls,
@@ -26,7 +36,10 @@ import {
   generateRandomEntropy,
   type EntropyBitLength,
 } from "@/crypto/entropy";
-import { normalizeHexEntropyInput, parseHexEntropyInput } from "@/crypto/hex-entropy";
+import {
+  normalizeHexEntropyInput,
+  parseHexEntropyInput,
+} from "@/crypto/hex-entropy";
 import {
   entropyToMnemonicPhrase,
   formatElevenBitGroups,
@@ -38,7 +51,9 @@ import { routes } from "@/routes";
 function useEntropyPipeline(initialBits: EntropyBitLength = 128) {
   const [source, setSource] = useState<EntropySource>("random");
   const [bitLength, setBitLength] = useState<EntropyBitLength>(initialBits);
-  const [randomEntropy, setRandomEntropy] = useState(() => generateRandomEntropy(initialBits));
+  const [randomEntropy, setRandomEntropy] = useState(() =>
+    generateRandomEntropy(initialBits),
+  );
   const [hexInput, setHexInput] = useState("");
   const [diceInput, setDiceInput] = useState("");
 
@@ -84,7 +99,10 @@ function useEntropyPipeline(initialBits: EntropyBitLength = 128) {
     setSource(next);
   }, []);
 
-  const normalizedHex = useMemo(() => normalizeHexEntropyInput(hexInput), [hexInput]);
+  const normalizedHex = useMemo(
+    () => normalizeHexEntropyInput(hexInput),
+    [hexInput],
+  );
   const hexShowError = source === "hex" && !hexParsed.ok;
   const hexStatusLabel = useMemo(() => {
     if (hexParsed.ok) {
@@ -125,7 +143,8 @@ function PipelineEmptyState() {
     >
       <p className="font-medium">Pipeline waiting for entropy</p>
       <p className="text-xs">
-        Fix hex input or add enough dice rolls to derive mnemonic and downstream cards.
+        Fix hex input or add enough dice rolls to derive mnemonic and downstream
+        cards.
       </p>
     </div>
   );
@@ -153,7 +172,11 @@ export function HomePage() {
   const hex = entropy ? entropyToHex(entropy) : "";
   const bits = entropy ? entropyBitCount(entropy) : bitLength;
   const mnemonic = entropy ? entropyToMnemonicPhrase(entropy) : "";
-  const words = entropy ? mnemonicWordCount(entropy) : bitLength === 128 ? 12 : 24;
+  const words = entropy
+    ? mnemonicWordCount(entropy)
+    : bitLength === 128
+      ? 12
+      : 24;
   const checksumLabel = entropy ? formatChecksumBits(entropy) : "";
   const elevenBitLabel = entropy
     ? formatElevenBitGroups(mnemonicElevenBitGroups(entropy))
@@ -172,10 +195,17 @@ export function HomePage() {
     return deriveAccountKeyFromSeed(seed);
   }, [seed]);
 
+  const descriptor = useMemo(() => {
+    if (!account) return null;
+    return bip86TaprootReceiveDescriptor(account);
+  }, [account]);
+
   return (
     <div className="flex flex-col gap-6">
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Taproot &amp; descriptors lab</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">
+          Taproot &amp; descriptors lab
+        </h1>
         <p className="text-muted-foreground text-sm">
           How raw entropy becomes a Taproot address and watch-only descriptor.
         </p>
@@ -202,7 +232,10 @@ export function HomePage() {
       <DerivationPathReadonly />
 
       {entropy ? (
-        <div aria-label="Taproot derivation pipeline" className="flex flex-col gap-2">
+        <div
+          aria-label="Taproot derivation pipeline"
+          className="flex flex-col gap-2"
+        >
           <PipelineCard
             cardId="entropy"
             title="1. Entropy"
@@ -210,14 +243,20 @@ export function HomePage() {
             whyHref={routes.guideTaproot}
             primaryValues={[
               { label: "Hex", value: hex, copyValue: hex },
-              { label: "Bit count", value: String(bits), copyValue: String(bits) },
+              {
+                label: "Bit count",
+                value: String(bits),
+                copyValue: String(bits),
+              },
             ]}
             stepsContent={
               <div className="flex flex-col gap-1">
                 <span className="text-muted-foreground text-xs font-medium">
                   SHA-256 checksum bits (first ENT/32 bits)
                 </span>
-                <code className="font-mono text-xs tabular-nums">{checksumLabel}</code>
+                <code className="font-mono text-xs tabular-nums">
+                  {checksumLabel}
+                </code>
               </div>
             }
             codeSource={entropyCodeSource}
@@ -232,14 +271,20 @@ export function HomePage() {
             whyHref={routes.guideTaproot}
             primaryValues={[
               { label: "Words", value: mnemonic, copyValue: mnemonic },
-              { label: "Word count", value: String(words), copyValue: String(words) },
+              {
+                label: "Word count",
+                value: String(words),
+                copyValue: String(words),
+              },
             ]}
             stepsContent={
               <div className="flex flex-col gap-1">
                 <span className="text-muted-foreground text-xs font-medium">
                   11-bit BIP-39 wordlist indices
                 </span>
-                <code className="font-mono text-xs leading-relaxed">{elevenBitLabel}</code>
+                <code className="font-mono text-xs leading-relaxed">
+                  {elevenBitLabel}
+                </code>
               </div>
             }
             codeSource={mnemonicCodeSource}
@@ -263,16 +308,23 @@ export function HomePage() {
             stepsContent={
               <div className="flex flex-col gap-2 text-xs">
                 <p>
-                  <span className="text-muted-foreground font-medium">PBKDF2-HMAC-SHA512</span>{" "}
-                  with salt <code className="font-mono">mnemonic || passphrase</code> (NFKD), 2048
-                  rounds.
+                  <span className="text-muted-foreground font-medium">
+                    PBKDF2-HMAC-SHA512
+                  </span>{" "}
+                  with salt{" "}
+                  <code className="font-mono">mnemonic || passphrase</code>{" "}
+                  (NFKD), 2048 rounds.
                 </p>
                 <p>
-                  <span className="text-muted-foreground font-medium">Mnemonic:</span>{" "}
+                  <span className="text-muted-foreground font-medium">
+                    Mnemonic:
+                  </span>{" "}
                   <span className="font-mono">{mnemonic}</span>
                 </p>
                 <p>
-                  <span className="text-muted-foreground font-medium">Passphrase:</span>{" "}
+                  <span className="text-muted-foreground font-medium">
+                    Passphrase:
+                  </span>{" "}
                   {passphraseActive ? (
                     <span className="font-mono">{passphrase}</span>
                   ) : (
@@ -287,22 +339,60 @@ export function HomePage() {
           <PipelineConnector />
 
           {account ? (
-            <PipelineCard
-              cardId="account-key"
-              title="4. Account key"
-              badge="BIP-86"
-              whyHref={routes.guideDescriptors}
-              primaryValues={[
-                { label: "Account xpub", value: account.accountXpub, copyValue: account.accountXpub },
-                {
-                  label: "Master fingerprint",
-                  value: account.masterFingerprint,
-                  copyValue: account.masterFingerprint,
-                },
-              ]}
-              stepsContent={<AccountKeySteps account={account} />}
-              codeSource={accountCodeSource}
-            />
+            <>
+              <PipelineCard
+                cardId="account-key"
+                title="4. Account key"
+                badge="BIP-86"
+                whyHref={routes.guideDescriptors}
+                primaryValues={[
+                  {
+                    label: "Account xpub",
+                    value: account.accountXpub,
+                    copyValue: account.accountXpub,
+                  },
+                  {
+                    label: "Master fingerprint",
+                    value: account.masterFingerprint,
+                    copyValue: account.masterFingerprint,
+                  },
+                ]}
+                stepsContent={<AccountKeySteps account={account} />}
+                codeSource={accountCodeSource}
+              />
+
+              {descriptor ? (
+                <>
+                  <PipelineConnector />
+
+                  <PipelineCard
+                    cardId="descriptor"
+                    title="6. Descriptor"
+                    badge="BIP-380 · Watch-only"
+                    whyHref={routes.guideDescriptors}
+                    primaryValues={[
+                      {
+                        label: "Descriptor",
+                        value: descriptor.full,
+                        copyValue: descriptor.full,
+                      },
+                      {
+                        label: "Checksum",
+                        value: descriptor.checksum,
+                        copyValue: descriptor.checksum,
+                      },
+                    ]}
+                    stepsContent={
+                      <DescriptorSteps
+                        descriptor={descriptor}
+                        masterFingerprint={account.masterFingerprint}
+                      />
+                    }
+                    codeSource={descriptorChecksumCodeSource}
+                  />
+                </>
+              ) : null}
+            </>
           ) : null}
         </div>
       ) : (

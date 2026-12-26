@@ -5,7 +5,9 @@ test.describe("card contract", () => {
     await page.goto("/");
 
     const cards = page.getByTestId(/^pipeline-card-/);
-    await expect(cards).toHaveCount(2);
+    await expect(cards.first()).toBeVisible();
+    await expect(page.getByTestId("pipeline-card-descriptor")).toBeVisible();
+    expect(await cards.count()).toBeGreaterThanOrEqual(5);
 
     for (const card of await cards.all()) {
       await expect(card.getByTestId("card-primary-value")).toHaveCount(2);

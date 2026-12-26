@@ -4,13 +4,13 @@ export const descriptorExample = {
   name: "BIP-86 Taproot descriptor",
   input: {
     descriptor:
-      "tr([73c5da0a/86h/0h/0h]xpub6BgBgsespWvERF3LHQu6CnqdvfEvtMcQjYrcRzx53QJjSxarj2afYWcLteoGVky7D3UKDP9QyrLprQ3VCECoY49yfdDEHGCtMMj92pReUsQ/0/*)#8f2p4x9a",
+      "tr([73c5da0a/86h/0h/0h]xpub6BgBgsespWvERF3LHQu6CnqdvfEvtMcQjYrcRzx53QJjSxarj2afYWcLteoGVky7D3UKDP9QyrLprQ3VCECoY49yfdDEHGCtMMj92pReUsQ/0/*)#se42yddx",
   },
   expected: {
     wrapper: "tr(...) — Taproot script template (BIP-386)",
     origin: "[73c5da0a/86h/0h/0h] — fingerprint plus hardened BIP-86 path",
     chain: "/0/* — receive-chain wildcard",
-    checksum: "#8f2p4x9a — 8-character BIP-380 checksum",
+    checksum: "#se42yddx — 8-character BIP-380 checksum",
   },
 };
 
@@ -28,8 +28,8 @@ tells a wallet whether to derive Legacy (`1…`), Nested SegWit (`3…`), Native
 Taproot (`bc1p…`) addresses, or which master fingerprint signed the derivation path.
 
 <Callout title="Ambiguity is the problem">
-  Sharing **only** an xpub leaves script type, purpose, and origin implicit. Descriptors make each
-  of those choices explicit in one importable string.
+  Sharing **only** an xpub leaves script type, purpose, and origin implicit.
+  Descriptors make each of those choices explicit in one importable string.
 </Callout>
 
 ## Descriptor Syntax
