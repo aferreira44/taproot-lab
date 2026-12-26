@@ -2,6 +2,10 @@ import { ChevronDown, Copy } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
+import {
+  BuildGuideLinks,
+  type BuildGuideLink,
+} from "@/components/pipeline/BuildGuideLinks";
 import { Button } from "@/components/ui/button";
 import { copyText } from "@/lib/copy-text";
 import { cn } from "@/lib/utils";
@@ -20,6 +24,7 @@ type PipelineCardProps = {
   primaryValues: readonly [PipelinePrimaryValue] | readonly [PipelinePrimaryValue, PipelinePrimaryValue];
   stepsContent: ReactNode;
   codeSource: string;
+  buildLinks?: readonly BuildGuideLink[];
 };
 
 export function PipelineCard({
@@ -30,6 +35,7 @@ export function PipelineCard({
   primaryValues,
   stepsContent,
   codeSource,
+  buildLinks = [],
 }: PipelineCardProps) {
   const drawerId = useId();
   const [expanded, setExpanded] = useState(false);
@@ -159,6 +165,7 @@ export function PipelineCard({
               <pre className="font-mono text-xs leading-relaxed whitespace-pre">
                 <code>{codeSource}</code>
               </pre>
+              <BuildGuideLinks links={buildLinks} />
             </div>
           )}
         </div>
