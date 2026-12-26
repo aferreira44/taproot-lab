@@ -4,7 +4,7 @@
 
 **Blocked by:** 03 (can run in parallel with 04)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] Card 6 shows the full Descriptor with checksum and the checksum alone, with copy actions
 - [ ] The format uses `h` for hardened steps and the receive chain only (`/0/*`)
