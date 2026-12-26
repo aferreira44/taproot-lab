@@ -4,17 +4,49 @@ import { Button } from "@/components/ui/button";
 import type { EntropyBitLength } from "@/crypto/entropy";
 import { cn } from "@/lib/utils";
 
+export type EntropySource = "random" | "hex" | "dice";
+
+const SOURCES: { id: EntropySource; label: string }[] = [
+  { id: "random", label: "Random" },
+  { id: "hex", label: "Hex" },
+  { id: "dice", label: "Dice" },
+];
+
 type EntropyControlsProps = {
+  source: EntropySource;
+  onSourceChange: (source: EntropySource) => void;
   bitLength: EntropyBitLength;
   onBitLengthChange: (length: EntropyBitLength) => void;
+  lengthControlDisabled: boolean;
+  hexInput: string;
+  onHexInputChange: (value: string) => void;
+  hexShowError: boolean;
+  hexStatusLabel: string;
+  diceInput: string;
+  onDiceInputChange: (value: string) => void;
+  diceRollCount: number;
+  diceMinRolls: number;
   onRegenerate: () => void;
 };
 
 export function EntropyControls({
+  source,
+  onSourceChange,
   bitLength,
   onBitLengthChange,
+  lengthControlDisabled,
+  hexInput,
+  onHexInputChange,
+  hexShowError,
+  hexStatusLabel,
+  diceInput,
+  onDiceInputChange,
+  diceRollCount,
+  diceMinRolls,
   onRegenerate,
 }: EntropyControlsProps) {
+  const diceProgress = Math.min(100, Math.round((diceRollCount / diceMinRolls) * 100));
+
   return (
     <section
       aria-label="Entropy controls"
@@ -27,27 +59,42 @@ export function EntropyControls({
             aria-label="Entropy source"
             className="border-border bg-muted/40 inline-flex gap-1 rounded-md border p-1"
           >
-            <span
-              role="tab"
-              aria-selected
-              className="bg-card text-primary border-border rounded border px-3 py-1 text-xs font-medium"
-            >
-              Random
-            </span>
+            {SOURCES.map(({ id, label }) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={source === id}
+                className={cn(
+                  "rounded px-3 py-1 text-xs font-medium transition-colors",
+                  source === id
+                    ? "bg-card text-primary border-border border"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+                onClick={() => onSourceChange(id)}
+              >
+                {label}
+              </button>
+            ))}
           </div>
 
           <div
             role="group"
             aria-label="Entropy bit length"
-            className="border-border bg-muted/40 inline-flex gap-1 rounded-md border p-1"
+            className={cn(
+              "border-border bg-muted/40 inline-flex gap-1 rounded-md border p-1",
+              lengthControlDisabled && "opacity-50",
+            )}
           >
             {([128, 256] as const).map((bits) => (
               <button
                 key={bits}
                 type="button"
+                disabled={lengthControlDisabled}
                 aria-pressed={bitLength === bits}
                 className={cn(
                   "rounded px-3 py-1 font-mono text-xs tabular-nums transition-colors",
+                  lengthControlDisabled && "cursor-not-allowed",
                   bitLength === bits
                     ? "bg-card text-foreground border-border border font-medium"
                     : "text-muted-foreground hover:text-foreground",
@@ -65,10 +112,81 @@ export function EntropyControls({
           Regenerate
         </Button>
       </div>
-      <p className="text-muted-foreground text-xs">
-        Fresh random entropy on load and when you regenerate. Hex and dice sources arrive in a
-        later slice.
-      </p>
+
+      {source === "hex" ? (
+        <div className="flex flex-col gap-1.5">
+          <label
+            htmlFor="hex-entropy-input"
+            className="flex flex-wrap items-center justify-between gap-2"
+          >
+            <span className="text-muted-foreground text-xs font-medium">
+              Hex entropy (32 or 64 hex chars)
+            </span>
+            <span className="text-secondary text-xs font-medium tabular-nums">{hexStatusLabel}</span>
+          </label>
+          <input
+            id="hex-entropy-input"
+            type="text"
+            spellCheck={false}
+            autoComplete="off"
+            value={hexInput}
+            placeholder="Paste 32 or 64 hex characters…"
+            className="border-border bg-muted/40 focus:border-primary focus:ring-primary/30 w-full rounded-md border px-3 py-2 font-mono text-sm focus:ring-1 focus:outline-none"
+            onChange={(event) => onHexInputChange(event.target.value)}
+          />
+          {hexShowError ? (
+            <p role="alert" className="text-destructive text-xs">
+              Enter exactly 32 hex chars (128 bits) or 64 hex chars (256 bits).
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
+      {source === "dice" ? (
+        <div className="flex flex-col gap-1.5">
+          <label
+            htmlFor="dice-rolls-input"
+            className="flex flex-wrap items-center justify-between gap-2"
+          >
+            <span className="text-muted-foreground text-xs font-medium">
+              Dice rolls (digits 1–6)
+            </span>
+            <span className="text-muted-foreground text-xs tabular-nums">
+              {diceRollCount} / {diceMinRolls} rolls minimum
+            </span>
+          </label>
+          <input
+            id="dice-rolls-input"
+            type="text"
+            inputMode="numeric"
+            spellCheck={false}
+            autoComplete="off"
+            value={diceInput}
+            placeholder="Type digits 1–6 (e.g. 426153…)"
+            className="border-border bg-muted/40 focus:border-primary focus:ring-primary/30 w-full rounded-md border px-3 py-2 font-mono text-sm focus:ring-1 focus:outline-none"
+            onChange={(event) => onDiceInputChange(event.target.value)}
+          />
+          <div
+            className="bg-muted h-1.5 w-full overflow-hidden rounded-full"
+            role="progressbar"
+            aria-valuenow={diceProgress}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="Dice rolls toward minimum"
+          >
+            <div
+              className="bg-primary h-full transition-[width] duration-200"
+              style={{ width: `${diceProgress}%` }}
+            />
+          </div>
+        </div>
+      ) : null}
+
+      {source === "random" ? (
+        <p className="text-muted-foreground text-xs">
+          Fresh random entropy on load and when you regenerate.
+        </p>
+      ) : null}
     </section>
   );
 }
