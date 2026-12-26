@@ -1,0 +1,17 @@
+import type { ComponentType } from "react";
+
+const guideModules = import.meta.glob<{ default: ComponentType }>("../guides/*.mdx", {
+  eager: true,
+});
+
+function routePathFromModule(modulePath: string): string {
+  const slug = modulePath.replace("../guides/", "").replace(/\.mdx$/, "");
+  return `guide/${slug}`;
+}
+
+export const guideMdxRoutes = Object.fromEntries(
+  Object.entries(guideModules).map(([modulePath, module]) => [
+    routePathFromModule(modulePath),
+    module.default,
+  ]),
+) as Record<string, ComponentType>;

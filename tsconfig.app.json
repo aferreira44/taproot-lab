@@ -20,8 +20,12 @@
     "noUncheckedSideEffectImports": true,
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "crypto": ["./crypto/index.ts"],
+      "crypto/*": ["./crypto/*"],
+      "guide-kit": ["./guide-kit/index.ts"],
+      "guide-kit/*": ["./guide-kit/*"]
     }
   },
-  "include": ["src"]
+  "include": ["src", "guide-kit", "crypto", "guides"]
 }
