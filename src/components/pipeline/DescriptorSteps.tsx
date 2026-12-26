@@ -1,4 +1,13 @@
+import { BuildGuideLinks } from "@/components/pipeline/BuildGuideLinks";
 import type { TaprootReceiveDescriptor } from "@/crypto/descriptor-checksum";
+import { routes } from "@/routes";
+
+export const descriptorBuildLinks = [
+  {
+    href: routes.guideBuildDescriptorChecksum,
+    label: "Inspect descriptor-checksum implementation",
+  },
+] as const;
 
 type DescriptorStepsProps = {
   descriptor: TaprootReceiveDescriptor;
@@ -33,6 +42,7 @@ export function DescriptorSteps({
           {descriptor.body}
         </code>
       </div>
+      <BuildGuideLinks links={descriptorBuildLinks} />
     </div>
   );
 }

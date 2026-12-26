@@ -7,8 +7,14 @@ import {
 } from "@/components/controls/EntropyControls";
 import { PassphraseControl } from "@/components/controls/PassphraseControl";
 import { AccountKeySteps } from "@/components/pipeline/AccountKeySteps";
-import { AddressSteps } from "@/components/pipeline/AddressSteps";
-import { DescriptorSteps } from "@/components/pipeline/DescriptorSteps";
+import {
+  AddressSteps,
+  addressBuildLinks,
+} from "@/components/pipeline/AddressSteps";
+import {
+  DescriptorSteps,
+  descriptorBuildLinks,
+} from "@/components/pipeline/DescriptorSteps";
 import { PipelineCard } from "@/components/pipeline/PipelineCard";
 import { PipelineConnector } from "@/components/pipeline/PipelineConnector";
 import { deriveAccountKeyFromSeed } from "@/crypto/account";
@@ -509,6 +515,7 @@ export function HomePage() {
                     codeSource={taprootAddressCodeSource}
                     valueHighlights={cardStates.address?.highlights}
                     skipped={cardStates.address?.skipped}
+                    buildLinks={addressBuildLinks}
                   />
 
                   {descriptor ? (
@@ -541,6 +548,7 @@ export function HomePage() {
                         codeSource={descriptorChecksumCodeSource}
                         valueHighlights={cardStates.descriptor?.highlights}
                         skipped={cardStates.descriptor?.skipped}
+                        buildLinks={descriptorBuildLinks}
                       />
                     </>
                   ) : null}

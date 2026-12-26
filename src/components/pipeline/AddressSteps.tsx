@@ -1,8 +1,21 @@
+import { BuildGuideLinks } from "@/components/pipeline/BuildGuideLinks";
 import type { TaprootAddressMaterial } from "@/crypto/taproot-address";
+import { routes } from "@/routes";
 
 type AddressStepsProps = {
   address: TaprootAddressMaterial;
 };
+
+export const addressBuildLinks = [
+  {
+    href: routes.guideBuildTaprootTweak,
+    label: "Inspect taproot-tweak implementation",
+  },
+  {
+    href: routes.guideBuildBech32m,
+    label: "Inspect bech32m implementation",
+  },
+] as const;
 
 export function AddressSteps({ address }: AddressStepsProps) {
   return (
@@ -37,6 +50,7 @@ export function AddressSteps({ address }: AddressStepsProps) {
           {address.outputKeyHex}
         </code>
       </div>
+      <BuildGuideLinks links={addressBuildLinks} />
     </div>
   );
 }

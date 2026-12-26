@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 
-const guideModules = import.meta.glob<{ default: ComponentType }>("../guides/*.mdx", {
+const guideModules = import.meta.glob<{ default: ComponentType }>("../guides/**/*.mdx", {
   eager: true,
 });
 
@@ -10,8 +10,7 @@ function routePathFromModule(modulePath: string): string {
 }
 
 export const guideMdxRoutes = Object.fromEntries(
-  Object.entries(guideModules).map(([modulePath, module]) => [
-    routePathFromModule(modulePath),
-    module.default,
-  ]),
+  Object.entries(guideModules)
+    .filter(([modulePath]) => !modulePath.includes("__fixtures__"))
+    .map(([modulePath, module]) => [routePathFromModule(modulePath), module.default]),
 ) as Record<string, ComponentType>;
