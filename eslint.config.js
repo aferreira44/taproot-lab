@@ -21,6 +21,7 @@ const guideImportRestriction = [
 export default tseslint.config(
   {
     ignores: [
+      ".worktrees/**",
       "dist",
       "coverage",
       "playwright-report",
