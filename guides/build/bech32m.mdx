@@ -38,9 +38,11 @@ SegWit v1 carries a 32-byte x-only pubkey as the witness program. The encoder co
 
 <RunnableCode
   title="Encode the BIP-350 example"
-  source={`import { encodeSegwitAddress } from "crypto";
+  source={`import { encodeSegwitAddress, hexToBytes } from "crypto";
 
-const program = /* 32-byte x-only output key */;
+const program = hexToBytes(
+  "a60869f0dbcf1dc659c9cecbaf8050135ea9e8cdc487053f1dc6880949dc684c",
+);
 encodeSegwitAddress("bc", 1, program);`}
   run={() =>
     encodeSegwitAddress(

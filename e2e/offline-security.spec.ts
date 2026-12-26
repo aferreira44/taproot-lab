@@ -65,21 +65,37 @@ test.describe("offline and network boundary", () => {
     await page.goto("/");
     await expect(page.getByRole("heading", { name: /taproot & descriptors lab/i })).toBeVisible();
 
+    await page.getByRole("button", { name: "Hex", exact: true }).click();
+    await page
+      .getByLabel(/hex entropy/i)
+      .fill("00000000000000000000000000000000");
+    await page.getByLabel(/passphrase/i).fill("tutorial-secret");
+
     await page.getByRole("link", { name: /taproot guide/i }).click();
     await page.getByRole("link", { name: /^lab$/i }).click();
 
-    const storage = await page.evaluate(() => ({
-      localStorageLength: localStorage.length,
-      sessionStorageLength: sessionStorage.length,
-      cookie: document.cookie,
-      search: window.location.search,
-      hash: window.location.hash,
-    }));
+    const storage = await page.evaluate(async () => {
+      const dbNames =
+        typeof indexedDB.databases === "function"
+          ? await indexedDB.databases()
+          : [];
+      return {
+        localStorageLength: localStorage.length,
+        sessionStorageLength: sessionStorage.length,
+        indexedDbCount: dbNames.length,
+        cookie: document.cookie,
+        search: window.location.search,
+        hash: window.location.hash,
+        bodyText: document.body.innerText,
+      };
+    });
 
     expect(storage.localStorageLength).toBe(0);
     expect(storage.sessionStorageLength).toBe(0);
+    expect(storage.indexedDbCount).toBe(0);
     expect(storage.cookie).toBe("");
     expect(storage.search).toBe("");
     expect(storage.hash).toBe("");
+    expect(storage.bodyText).not.toContain("tutorial-secret");
   });
 });

@@ -2,9 +2,10 @@ import { HDKey } from "@scure/bip32";
 import { describe, expect, it } from "vitest";
 
 import { deriveAccountKeyFromSeed } from "@/crypto/account";
+import { BIP341_TAGGED_HASH_VECTORS } from "crypto/bip341-vectors";
 import { BIP86_ABANDON_RECEIVE_TAPROOT } from "@/crypto/bip350-vectors";
 import { mnemonicToSeedBytes } from "@/crypto/seed";
-import { tapTweakHash, tweakKeyPathPrivateKey } from "@/crypto/taproot-tweak";
+import { taggedHash, tapTweakHash, tweakKeyPathPrivateKey } from "@/crypto/taproot-tweak";
 
 const ABANDON_MNEMONIC =
   "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
@@ -22,6 +23,14 @@ function bytesToHex(bytes: Uint8Array): string {
 }
 
 describe("taproot tweak (BIP-341)", () => {
+  it.each(BIP341_TAGGED_HASH_VECTORS)(
+    "matches tagged-hash vector for $tag",
+    ({ tag, messageHex, hashHex }) => {
+      const message = hexToBytes(messageHex);
+      expect(bytesToHex(taggedHash(tag, message))).toBe(hashHex);
+    },
+  );
+
   it("computes TapTweak for the abandon receive internal key", () => {
     const internal = hexToBytes(BIP86_ABANDON_RECEIVE_TAPROOT.internalKeyHex);
     expect(bytesToHex(tapTweakHash(internal))).toBe(

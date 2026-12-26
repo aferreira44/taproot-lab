@@ -58,6 +58,10 @@ export function usePipelineAvalanche({
   const [announcement, setAnnouncement] = useState("");
 
   useEffect(() => {
+    if (cards.length === 0) {
+      return;
+    }
+
     const current = new Map(cards.map((card) => [card.id, card.values] as const));
     const previous = previousValuesRef.current;
     if (!previous) {

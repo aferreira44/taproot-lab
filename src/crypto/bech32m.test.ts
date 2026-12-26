@@ -13,6 +13,10 @@ function hexToBytes(hex: string): Uint8Array {
 }
 
 describe("bech32m (BIP-350)", () => {
+  it("rejects witness version 0 (classic bech32)", () => {
+    const program = new Uint8Array(20).fill(0);
+    expect(() => encodeSegwitAddress("bc", 0, program)).toThrow(/bech32m/);
+  });
   it.each(BIP350_BECH32M_VECTORS)(
     "encodes official example $address",
     ({ hrp, witnessVersion, programHex, address }) => {

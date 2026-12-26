@@ -114,9 +114,15 @@ function useEntropyPipeline(initialBits: EntropyBitLength = 128) {
     }
   }, [source, displayBitLength]);
 
-  const changeSource = useCallback((next: EntropySource) => {
-    setSource(next);
-  }, []);
+  const changeSource = useCallback(
+    (next: EntropySource) => {
+      setSource(next);
+      if (next === "random") {
+        setRandomEntropy(generateRandomEntropy(bitLength));
+      }
+    },
+    [bitLength],
+  );
 
   const normalizedHex = useMemo(
     () => normalizeHexEntropyInput(hexInput),
@@ -437,8 +443,10 @@ export function HomePage() {
                     PBKDF2-HMAC-SHA512
                   </span>{" "}
                   with salt{" "}
-                  <code className="font-mono">mnemonic || passphrase</code>{" "}
-                  (NFKD), 2048 rounds.
+                  <code className="font-mono">
+                    &quot;mnemonic&quot; concatenated with the passphrase
+                  </code>{" "}
+                  (UTF-8 NFKD), 2048 rounds.
                 </p>
                 <p>
                   <span className="text-muted-foreground font-medium">

@@ -47,7 +47,9 @@ commits to an unspendable script tree so only the key-path is used.
 
 **MAST** (Merkelized Alternative Script Trees) hashes each spending script into a leaf and folds
 them into one 32-byte Merkle root. That root tweaks the internal public key **P** to produce the
-on-chain output key **Q** (`Q = P + H_TapTweak(P) · G` when no scripts are exposed at spend time).
+on-chain output key **Q**. For **BIP-86** key-path-only outputs the script tree is empty, so
+`Q = P + H_TapTweak(P) · G`. When a script tree is committed, the tweak hashes **P** concatenated
+with the Merkle root instead (`H_TapTweak(P ‖ m)`).
 
 ## Even-Y Parity
 

@@ -42,9 +42,11 @@ produce the x-only output key fed to bech32m.
 
 <RunnableCode
   title="Compute TapTweak for the abandon receive internal key"
-  source={`import { tapTweakHash } from "crypto";
+  source={`import { tapTweakHash, hexToBytes } from "crypto";
 
-const internalXOnly = /* 32 bytes */;
+const internalXOnly = hexToBytes(
+  "cc8a4bc64d897bddc5fbc2f670f7a8ba0b386779106cf1223c6fc5d7cd6fc115",
+);
 tapTweakHash(internalXOnly);`}
   run={() =>
     bytesToHex(tapTweakHash(hexToBytes(abandonReceiveTweak.input.internalKey)))

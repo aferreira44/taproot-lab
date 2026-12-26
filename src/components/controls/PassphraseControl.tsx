@@ -12,7 +12,7 @@ export function PassphraseControl({ value, onChange }: PassphraseControlProps) {
       <input
         id="passphrase-input"
         type="password"
-        autoComplete="off"
+        autoComplete="new-password"
         spellCheck={false}
         value={value}
         placeholder="Leave empty for no passphrase"

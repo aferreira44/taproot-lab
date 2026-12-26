@@ -27,16 +27,16 @@ export const bip380RawVector = {
 # Build: descriptor-checksum
 
 Output descriptors carry an eight-character checksum after `#` (BIP-380). The checksum expands each
-script character into a custom symbol stream, runs a 35-bit **polymod** (similar in spirit to
+script character into a custom symbol stream, runs a 40-bit **polymod** (similar in spirit to
 bech32, but with a different generator set), and maps the result into the bech32 charset. Watch-only
 imports reject typos before they reach path derivation.
 
 ## Script expansion and polymod
 
-Only characters in the BIP-380 input charset participate. Every three input symbols yield two
-additional checksum symbols; leftover groups are encoded without padding ambiguity. The final eight
-characters append after `#` to form an import-safe descriptor string — exactly what the Descriptor
-card displays.
+Only characters in the BIP-380 input charset participate. Input symbols are grouped in threes and
+compressed into one expanded checksum symbol each (with shorter tails encoded separately). The final
+eight characters append after `#` to form an import-safe descriptor string — exactly what the
+Descriptor card displays.
 
 <Callout title="Same function as the Pipeline">
   `descriptorChecksum` and `descriptorChecksumValid` in **crypto** are the production helpers the
