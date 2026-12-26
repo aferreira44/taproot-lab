@@ -3,6 +3,7 @@ import { RefreshCw } from "lucide-react";
 import { FlipBitControls } from "@/components/controls/FlipBitControls";
 import { Button } from "@/components/ui/button";
 import type { EntropyBitLength } from "@/crypto/entropy";
+import { focusRingClass } from "@/lib/focus";
 import { cn } from "@/lib/utils";
 
 export type EntropySource = "random" | "hex" | "dice";
@@ -62,22 +63,22 @@ export function EntropyControls({
   return (
     <section
       aria-label="Entropy controls"
-      className="border-border bg-card flex flex-col gap-4 rounded-lg border p-4 shadow-none"
+      className="border-border bg-card flex min-w-0 flex-col gap-4 rounded-lg border p-4 shadow-none"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div className="flex min-w-0 flex-wrap items-center gap-3">
           <div
-            role="tablist"
+            role="group"
             aria-label="Entropy source"
-            className="border-border bg-muted inline-flex gap-1 rounded-md border p-1"
+            className="border-border bg-muted inline-flex max-w-full flex-wrap gap-1 rounded-md border p-1"
           >
             {SOURCES.map(({ id, label }) => (
               <button
                 key={id}
                 type="button"
-                role="tab"
-                aria-selected={source === id}
+                aria-pressed={source === id}
                 className={cn(
+                  focusRingClass,
                   "rounded px-3 py-1 text-xs font-medium transition-colors",
                   source === id
                     ? "bg-card text-primary border-border border"
@@ -105,6 +106,7 @@ export function EntropyControls({
                 disabled={lengthControlDisabled}
                 aria-pressed={bitLength === bits}
                 className={cn(
+                  focusRingClass,
                   "rounded px-3 py-1 font-mono text-xs tabular-nums transition-colors",
                   lengthControlDisabled && "cursor-not-allowed",
                   bitLength === bits
@@ -122,7 +124,7 @@ export function EntropyControls({
         <Button
           type="button"
           size="sm"
-          className="gap-2"
+          className="w-full gap-2 sm:w-auto"
           onClick={onRegenerate}
         >
           <RefreshCw className="size-4" aria-hidden />

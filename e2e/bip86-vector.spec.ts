@@ -6,7 +6,7 @@ const BIP86_ADDRESS =
 test("abandon entropy shows the BIP-86 receive address at 0/0", async ({ page }) => {
   await page.goto("/");
 
-  await page.getByRole("tab", { name: "Hex" }).click();
+  await page.getByRole("button", { name: "Hex", exact: true }).click();
   await page
     .getByLabel(/hex entropy/i)
     .fill("00000000000000000000000000000000");

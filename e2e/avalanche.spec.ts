@@ -4,7 +4,7 @@ test.describe("avalanche highlighting", () => {
   test("bit flip highlights downstream values", async ({ page }) => {
     await page.goto("/");
 
-    await page.getByRole("tab", { name: "Hex" }).click();
+    await page.getByRole("button", { name: "Hex", exact: true }).click();
     await page
       .getByLabel(/hex entropy/i)
       .fill("00000000000000000000000000000000");
@@ -24,7 +24,7 @@ test.describe("avalanche highlighting", () => {
   test("passphrase change skips cards 1 and 2", async ({ page }) => {
     await page.goto("/");
 
-    await page.getByRole("tab", { name: "Hex" }).click();
+    await page.getByRole("button", { name: "Hex", exact: true }).click();
     await page
       .getByLabel(/hex entropy/i)
       .fill("00000000000000000000000000000000");

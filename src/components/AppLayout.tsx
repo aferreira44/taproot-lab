@@ -12,7 +12,7 @@ const navItems = [
 
 export function AppLayout() {
   return (
-    <div className="mx-auto flex min-h-dvh max-w-3xl flex-col px-4 py-6">
+    <div className="mx-auto flex min-h-dvh w-full min-w-0 max-w-3xl flex-col overflow-x-clip px-4 py-6">
       <header className="border-border mb-8 flex flex-col gap-4 border-b pb-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm font-semibold tracking-tight">Taproot lab</p>
         <nav aria-label="Main" className="flex flex-wrap gap-2">

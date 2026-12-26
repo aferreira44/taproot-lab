@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { AvalancheValue } from "@/components/pipeline/AvalancheValue";
 import { copyText } from "@/lib/copy-text";
 import type { DiffChunk } from "@/lib/value-diff";
+import { focusRingClass } from "@/lib/focus";
 import { cn } from "@/lib/utils";
 
 export type PrimaryHighlights = [DiffChunk[] | null, DiffChunk[] | null];
@@ -45,26 +46,34 @@ export function PipelineCard({
   skipped,
   buildLinks = [],
 }: PipelineCardProps) {
-  const drawerId = useId();
+  const baseId = useId();
+  const drawerId = `${baseId}-drawer`;
+  const stepsTabId = `${baseId}-tab-steps`;
+  const codeTabId = `${baseId}-tab-code`;
+  const stepsPanelId = `${baseId}-panel-steps`;
+  const codePanelId = `${baseId}-panel-code`;
   const [expanded, setExpanded] = useState(false);
   const [activeTab, setActiveTab] = useState<"steps" | "code">("steps");
 
   return (
     <article
       data-testid={`pipeline-card-${cardId}`}
-      className="border-border bg-card flex flex-col gap-3 rounded-lg border p-4"
+      className="border-border bg-card flex min-w-0 max-w-full flex-col gap-3 overflow-hidden rounded-lg border p-4"
     >
-      <header className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
+      <header className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           <h2 className="text-base font-semibold">{title}</h2>
           <span className="bg-muted text-muted-foreground rounded px-2 py-0.5 font-mono text-xs tabular-nums">
             {badge}
           </span>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
           <Link
             to={whyHref}
-            className="text-secondary text-xs font-medium hover:underline"
+            className={cn(
+              focusRingClass,
+              "text-secondary rounded-sm text-xs font-medium hover:underline",
+            )}
           >
             Why
           </Link>
@@ -72,7 +81,7 @@ export function PipelineCard({
             type="button"
             variant="secondary"
             size="icon"
-            className="border-border size-8 border"
+            className="border-border size-8 shrink-0 border"
             aria-label={`Copy ${title.toLowerCase()} values`}
             onClick={() => {
               void copyText(
@@ -88,14 +97,14 @@ export function PipelineCard({
             type="button"
             variant="secondary"
             size="sm"
-            className="border-border gap-1 border"
+            className="border-border min-w-0 flex-1 gap-1 border sm:flex-none"
             aria-expanded={expanded}
             aria-controls={drawerId}
             onClick={() => setExpanded((open) => !open)}
           >
-            <span className="text-xs">Steps &amp; code</span>
+            <span className="truncate text-xs">Steps &amp; code</span>
             <ChevronDown
-              className={cn("size-4 transition-transform", expanded && "rotate-180")}
+              className={cn("size-4 shrink-0 transition-transform", expanded && "rotate-180")}
               aria-hidden
             />
           </Button>
@@ -113,12 +122,12 @@ export function PipelineCard({
           <div
             key={pv.label}
             data-testid="card-primary-value"
-            className="bg-muted/60 border-border rounded-md border p-3"
+            className="bg-muted/60 border-border min-w-0 rounded-md border p-3"
           >
             <span className="text-muted-foreground mb-1 block text-xs font-medium">
               {pv.label}
             </span>
-            <p className="font-mono text-sm leading-relaxed break-all tabular-nums">
+            <p className="font-mono text-sm leading-relaxed break-all [overflow-wrap:anywhere] tabular-nums">
               {valueHighlights?.[index] ? (
                 <AvalancheValue chunks={valueHighlights[index]} />
               ) : (
@@ -138,13 +147,17 @@ export function PipelineCard({
           <div
             role="tablist"
             aria-label={`${title} details`}
-            className="border-border bg-muted/40 inline-flex gap-1 self-start rounded-md border p-1"
+            className="border-border bg-muted/40 inline-flex max-w-full flex-wrap gap-1 self-start rounded-md border p-1"
           >
             <button
+              id={stepsTabId}
               type="button"
               role="tab"
               aria-selected={activeTab === "steps"}
+              aria-controls={stepsPanelId}
+              tabIndex={activeTab === "steps" ? 0 : -1}
               className={cn(
+                focusRingClass,
                 "rounded px-3 py-1 text-xs font-medium transition-colors",
                 activeTab === "steps"
                   ? "bg-card text-primary border-border border"
@@ -155,10 +168,14 @@ export function PipelineCard({
               Steps
             </button>
             <button
+              id={codeTabId}
               type="button"
               role="tab"
               aria-selected={activeTab === "code"}
+              aria-controls={codePanelId}
+              tabIndex={activeTab === "code" ? 0 : -1}
               className={cn(
+                focusRingClass,
                 "rounded px-3 py-1 text-xs font-medium transition-colors",
                 activeTab === "code"
                   ? "bg-card text-primary border-border border"
@@ -172,17 +189,21 @@ export function PipelineCard({
 
           {activeTab === "steps" ? (
             <div
+              id={stepsPanelId}
               role="tabpanel"
-              className="bg-muted/60 border-border rounded-md border p-3 text-sm"
+              aria-labelledby={stepsTabId}
+              className="bg-muted/60 border-border min-w-0 rounded-md border p-3 text-sm"
             >
               {stepsContent}
             </div>
           ) : (
             <div
+              id={codePanelId}
               role="tabpanel"
-              className="bg-muted/60 border-border overflow-x-auto rounded-md border p-3"
+              aria-labelledby={codeTabId}
+              className="bg-muted/60 border-border max-w-full min-w-0 overflow-x-auto rounded-md border p-3"
             >
-              <pre className="font-mono text-xs leading-relaxed whitespace-pre">
+              <pre className="font-mono text-xs leading-relaxed whitespace-pre-wrap break-words">
                 <code>{codeSource}</code>
               </pre>
               <BuildGuideLinks links={buildLinks} />

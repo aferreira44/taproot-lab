@@ -3,6 +3,7 @@ import { useId, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { entropyToBitGrid } from "@/crypto/flip-bit";
+import { focusRingClass } from "@/lib/focus";
 import { cn } from "@/lib/utils";
 
 type FlipBitControlsProps = {
@@ -25,8 +26,8 @@ export function FlipBitControls({
   const bits = entropy ? entropyToBitGrid(entropy) : [];
 
   return (
-    <ul className="flex flex-col gap-3">
-      <li className="flex flex-wrap items-center gap-2">
+    <ul className="flex min-w-0 flex-col gap-3">
+      <li className="flex min-w-0 flex-wrap items-center gap-2">
         <Button
           type="button"
           size="sm"
@@ -59,7 +60,7 @@ export function FlipBitControls({
 
         <span
           className={cn(
-            "text-secondary text-xs font-medium tabular-nums",
+            "text-secondary min-w-0 flex-1 basis-full text-xs font-medium break-words tabular-nums sm:basis-auto sm:flex-none",
             !flipReport && "text-muted-foreground",
           )}
           aria-live="polite"
@@ -71,24 +72,19 @@ export function FlipBitControls({
       {gridOpen && entropy ? (
         <li
           id={drawerId}
-          className="border-border bg-muted/40 flex flex-col gap-2 rounded-md border p-3"
+          className="border-border bg-muted/40 flex min-w-0 flex-col gap-2 rounded-md border p-3"
         >
           <p className="text-muted-foreground text-xs">
             Click any bit to flip it and update the pipeline.
           </p>
-          <div className="max-w-full overflow-x-auto">
-          <div
-            className="grid min-w-0 gap-1"
-            style={{
-              gridTemplateColumns: "repeat(16, minmax(0, 1fr))",
-            }}
-          >
+          <div className="grid min-w-0 grid-cols-8 gap-1 sm:grid-cols-16">
             {bits.map((bit, index) => (
               <button
                 key={index}
                 type="button"
                 className={cn(
-                  "h-6 rounded-sm border font-mono text-xs tabular-nums",
+                  focusRingClass,
+                  "h-6 min-w-0 rounded-sm border font-mono text-xs tabular-nums",
                   bit
                     ? "bg-primary-container text-on-primary-container border-primary/30"
                     : "bg-card text-foreground border-border",
@@ -99,7 +95,6 @@ export function FlipBitControls({
                 {bit}
               </button>
             ))}
-          </div>
           </div>
         </li>
       ) : null}
