@@ -54,6 +54,10 @@ import {
   mnemonicElevenBitGroups,
   mnemonicWordCount,
 } from "@/crypto/mnemonic";
+import {
+  usePipelineAvalanche,
+  type AvalancheCardConfig,
+} from "@/hooks/use-pipeline-avalanche";
 import { routes } from "@/routes";
 
 function useEntropyPipeline(initialBits: EntropyBitLength = 128) {
@@ -240,6 +244,69 @@ export function HomePage() {
     return bip86TaprootReceiveDescriptor(account);
   }, [account]);
 
+  const avalancheCards = useMemo((): AvalancheCardConfig[] => {
+    if (!entropy) {
+      return [];
+    }
+    const cards: AvalancheCardConfig[] = [
+      {
+        id: "entropy",
+        values: [hex, String(bits)],
+        modes: ["char", "char"],
+      },
+      {
+        id: "mnemonic",
+        values: [mnemonic, String(words)],
+        modes: ["words", "char"],
+      },
+      {
+        id: "seed",
+        values: [seedHex, passphraseActive ? "enabled" : "none"],
+        modes: ["char", "char"],
+      },
+    ];
+    if (account) {
+      cards.push({
+        id: "account-key",
+        values: [account.accountXpub, account.masterFingerprint],
+        modes: ["char", "char"],
+      });
+    }
+    if (receiveAddress) {
+      cards.push({
+        id: "address",
+        values: [receiveAddress.address, receiveAddress.outputKeyHex],
+        modes: ["char", "char"],
+      });
+    }
+    if (descriptor) {
+      cards.push({
+        id: "descriptor",
+        values: [descriptor.full, descriptor.checksum],
+        modes: ["char", "char"],
+      });
+    }
+    return cards;
+  }, [
+    entropy,
+    hex,
+    bits,
+    mnemonic,
+    words,
+    seedHex,
+    passphraseActive,
+    account,
+    receiveAddress,
+    descriptor,
+  ]);
+
+  const { cardStates, announcement } = usePipelineAvalanche({
+    cards: avalancheCards,
+    passphrase,
+    entropyFingerprint: hex,
+    mnemonicFingerprint: mnemonic,
+  });
+
   return (
     <div className="flex flex-col gap-6">
       <header className="space-y-1">
@@ -275,6 +342,10 @@ export function HomePage() {
       <PassphraseControl value={passphrase} onChange={setPassphrase} />
       <DerivationPathReadonly />
 
+      <p className="sr-only" aria-live="polite" aria-atomic="true">
+        {announcement}
+      </p>
+
       {entropy ? (
         <div
           aria-label="Taproot derivation pipeline"
@@ -304,6 +375,8 @@ export function HomePage() {
               </div>
             }
             codeSource={entropyCodeSource}
+            valueHighlights={cardStates.entropy?.highlights}
+            skipped={cardStates.entropy?.skipped}
           />
 
           <PipelineConnector />
@@ -332,6 +405,8 @@ export function HomePage() {
               </div>
             }
             codeSource={mnemonicCodeSource}
+            valueHighlights={cardStates.mnemonic?.highlights}
+            skipped={cardStates.mnemonic?.skipped}
           />
 
           <PipelineConnector />
@@ -378,6 +453,8 @@ export function HomePage() {
               </div>
             }
             codeSource={seedCodeSource}
+            valueHighlights={cardStates.seed?.highlights}
+            skipped={cardStates.seed?.skipped}
           />
 
           <PipelineConnector />
@@ -403,6 +480,8 @@ export function HomePage() {
                 ]}
                 stepsContent={<AccountKeySteps account={account} />}
                 codeSource={accountCodeSource}
+                valueHighlights={cardStates["account-key"]?.highlights}
+                skipped={cardStates["account-key"]?.skipped}
               />
 
               {receiveAddress ? (
@@ -428,6 +507,8 @@ export function HomePage() {
                     ]}
                     stepsContent={<AddressSteps address={receiveAddress} />}
                     codeSource={taprootAddressCodeSource}
+                    valueHighlights={cardStates.address?.highlights}
+                    skipped={cardStates.address?.skipped}
                   />
 
                   {descriptor ? (
@@ -458,6 +539,8 @@ export function HomePage() {
                           />
                         }
                         codeSource={descriptorChecksumCodeSource}
+                        valueHighlights={cardStates.descriptor?.highlights}
+                        skipped={cardStates.descriptor?.skipped}
                       />
                     </>
                   ) : null}

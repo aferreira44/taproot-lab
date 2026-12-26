@@ -3,8 +3,12 @@ import { useId, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
+import { AvalancheValue } from "@/components/pipeline/AvalancheValue";
 import { copyText } from "@/lib/copy-text";
+import type { DiffChunk } from "@/lib/value-diff";
 import { cn } from "@/lib/utils";
+
+export type PrimaryHighlights = [DiffChunk[] | null, DiffChunk[] | null];
 
 export type PipelinePrimaryValue = {
   label: string;
@@ -20,6 +24,8 @@ type PipelineCardProps = {
   primaryValues: readonly [PipelinePrimaryValue] | readonly [PipelinePrimaryValue, PipelinePrimaryValue];
   stepsContent: ReactNode;
   codeSource: string;
+  valueHighlights?: PrimaryHighlights;
+  skipped?: boolean;
 };
 
 export function PipelineCard({
@@ -30,6 +36,8 @@ export function PipelineCard({
   primaryValues,
   stepsContent,
   codeSource,
+  valueHighlights,
+  skipped,
 }: PipelineCardProps) {
   const drawerId = useId();
   const [expanded, setExpanded] = useState(false);
@@ -88,8 +96,14 @@ export function PipelineCard({
         </div>
       </header>
 
+      {skipped ? (
+        <p className="text-secondary text-xs font-medium" data-testid="card-avalanche-skipped">
+          Unchanged — passphrase does not affect this card.
+        </p>
+      ) : null}
+
       <div className="flex flex-col gap-2">
-        {primaryValues.map((pv) => (
+        {primaryValues.map((pv, index) => (
           <div
             key={pv.label}
             data-testid="card-primary-value"
@@ -98,7 +112,13 @@ export function PipelineCard({
             <span className="text-muted-foreground mb-1 block text-xs font-medium">
               {pv.label}
             </span>
-            <p className="font-mono text-sm leading-relaxed break-all tabular-nums">{pv.value}</p>
+            <p className="font-mono text-sm leading-relaxed break-all tabular-nums">
+              {valueHighlights?.[index] ? (
+                <AvalancheValue chunks={valueHighlights[index]} />
+              ) : (
+                pv.value
+              )}
+            </p>
           </div>
         ))}
       </div>

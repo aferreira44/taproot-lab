@@ -30,7 +30,7 @@ export function FlipBitControls({
         <Button
           type="button"
           size="sm"
-          variant="outline"
+          variant="secondary"
           className="gap-2"
           disabled={disabled}
           onClick={onFlipRandomBit}

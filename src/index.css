@@ -78,3 +78,17 @@
     min-height: 100dvh;
   }
 }
+
+@keyframes avalanche-fade {
+  from {
+    background-color: color-mix(in srgb, var(--primary-container) 55%, transparent);
+  }
+
+  to {
+    background-color: transparent;
+  }
+}
+
+.animate-avalanche-fade {
+  animation: avalanche-fade 2s ease-out forwards;
+}
