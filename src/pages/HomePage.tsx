@@ -40,6 +40,11 @@ import {
   type EntropyBitLength,
 } from "@/crypto/entropy";
 import {
+  flipEntropyBit,
+  formatBitFlipMessage,
+  randomBitIndex,
+} from "@/crypto/flip-bit";
+import {
   normalizeHexEntropyInput,
   parseHexEntropyInput,
 } from "@/crypto/hex-entropy";
@@ -59,6 +64,7 @@ function useEntropyPipeline(initialBits: EntropyBitLength = 128) {
   );
   const [hexInput, setHexInput] = useState("");
   const [diceInput, setDiceInput] = useState("");
+  const [flipReport, setFlipReport] = useState<string | null>(null);
 
   const hexParsed = useMemo(() => parseHexEntropyInput(hexInput), [hexInput]);
   const diceRolls = useMemo(() => sanitizeDiceRolls(diceInput), [diceInput]);
@@ -119,6 +125,26 @@ function useEntropyPipeline(initialBits: EntropyBitLength = 128) {
     setDiceInput(cleaned !== value ? cleaned : value);
   }, []);
 
+  const flipAtBit = useCallback(
+    (bitIndex: number) => {
+      if (!entropy) {
+        return;
+      }
+      const flipped = flipEntropyBit(entropy, bitIndex);
+      setSource("hex");
+      setHexInput(entropyToHex(flipped.entropy));
+      setFlipReport(formatBitFlipMessage(flipped.bitIndex));
+    },
+    [entropy],
+  );
+
+  const flipRandomBit = useCallback(() => {
+    if (!entropy) {
+      return;
+    }
+    flipAtBit(randomBitIndex(entropy));
+  }, [entropy, flipAtBit]);
+
   return {
     source,
     changeSource,
@@ -134,6 +160,9 @@ function useEntropyPipeline(initialBits: EntropyBitLength = 128) {
     handleDiceInputChange,
     diceRollCount: diceRolls.length,
     diceMinRolls: DICE_MIN_ROLLS[bitLength],
+    flipReport,
+    flipAtBit,
+    flipRandomBit,
   };
 }
 
@@ -170,6 +199,9 @@ export function HomePage() {
     handleDiceInputChange,
     diceRollCount,
     diceMinRolls,
+    flipReport,
+    flipAtBit,
+    flipRandomBit,
   } = useEntropyPipeline(128);
 
   const hex = entropy ? entropyToHex(entropy) : "";
@@ -234,6 +266,10 @@ export function HomePage() {
         diceRollCount={diceRollCount}
         diceMinRolls={diceMinRolls}
         onRegenerate={regenerate}
+        pipelineEntropy={entropy}
+        flipReport={flipReport}
+        onFlipBit={flipAtBit}
+        onFlipRandomBit={flipRandomBit}
       />
 
       <PassphraseControl value={passphrase} onChange={setPassphrase} />

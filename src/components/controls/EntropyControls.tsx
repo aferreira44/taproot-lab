@@ -1,5 +1,6 @@
 import { RefreshCw } from "lucide-react";
 
+import { FlipBitControls } from "@/components/controls/FlipBitControls";
 import { Button } from "@/components/ui/button";
 import type { EntropyBitLength } from "@/crypto/entropy";
 import { cn } from "@/lib/utils";
@@ -27,6 +28,10 @@ type EntropyControlsProps = {
   diceRollCount: number;
   diceMinRolls: number;
   onRegenerate: () => void;
+  pipelineEntropy: Uint8Array | null;
+  flipReport: string | null;
+  onFlipBit: (bitIndex: number) => void;
+  onFlipRandomBit: () => void;
 };
 
 export function EntropyControls({
@@ -44,6 +49,10 @@ export function EntropyControls({
   diceRollCount,
   diceMinRolls,
   onRegenerate,
+  pipelineEntropy,
+  flipReport,
+  onFlipBit,
+  onFlipRandomBit,
 }: EntropyControlsProps) {
   const diceProgress = Math.min(
     100,
@@ -197,6 +206,13 @@ export function EntropyControls({
           Fresh random entropy on load and when you regenerate.
         </p>
       ) : null}
+
+      <FlipBitControls
+        entropy={pipelineEntropy}
+        flipReport={flipReport}
+        onFlipBit={onFlipBit}
+        onFlipRandomBit={onFlipRandomBit}
+      />
     </section>
   );
 }
