@@ -3,7 +3,15 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 
 import { App } from "@/App";
+import "@/fonts";
 import "@/index.css";
+import { registerSW } from "virtual:pwa-register";
+
+registerSW({
+  onNeedRefresh() {
+    // ADR-0002: apply updates on the next full page load (no auto-reload or toast).
+  },
+});
 
 const rootElement = document.getElementById("root");
 if (!rootElement) {
