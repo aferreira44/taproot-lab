@@ -4,7 +4,7 @@
 
 **Blocked by:** 03
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] Card 5 shows the Address and the Output Key (x-only hex), with copy actions
 - [ ] `Steps` show the internal key and the tweak

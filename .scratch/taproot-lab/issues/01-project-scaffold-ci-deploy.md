@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] Repo is a git repo; pnpm project on Vite + React + TypeScript (strict) + React Router, with Tailwind and shadcn set up
 - [ ] The three routes render and navigate client-side

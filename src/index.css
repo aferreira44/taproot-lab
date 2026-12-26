@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+/* Class-based dark, synced from prefers-color-scheme (see index.html). Matches references/ + DESIGN.md. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+
+  --background: #fafafa;
+  --foreground: #171717;
+  --primary: #8c4f00;
+  --primary-foreground: #ffffff;
+  --primary-container: #f7931a;
+  --on-primary-container: #1a1200;
+  --secondary: #0055c7;
+  --secondary-foreground: #ffffff;
+  --muted: #f4f4f5;
+  --muted-foreground: #52525b;
+  --card: #ffffff;
+  --card-foreground: #171717;
+  --border: #e4e4e7;
+  --destructive: #ba1a1a;
+  --accent: #f7931a;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: #121212;
+  --foreground: #f4f4f5;
+  --primary: #ffb874;
+  --primary-foreground: #4b2800;
+  --primary-container: #f7931a;
+  --on-primary-container: #1a1200;
+  --secondary: #b0c6ff;
+  --secondary-foreground: #002d6f;
+  --muted: #242424;
+  --muted-foreground: #a1a1aa;
+  --card: #1a1a1a;
+  --card-foreground: #f4f4f5;
+  --border: #2e2e2e;
+  --destructive: #ffb4ab;
+  --accent: #f7931a;
+}
+
+@theme inline {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-container: var(--primary-container);
+  --color-on-primary-container: var(--on-primary-container);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-destructive: var(--destructive);
+  --color-accent: var(--accent);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    margin: 0;
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+}
+
+@keyframes avalanche-fade {
+  from {
+    background-color: color-mix(in srgb, var(--primary-container) 55%, transparent);
+  }
+
+  to {
+    background-color: transparent;
+  }
+}
+
+.animate-avalanche-fade {
+  animation: avalanche-fade 2s ease-out forwards;
+}

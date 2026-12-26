@@ -4,7 +4,7 @@
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] A Passphrase control feeds Card 3; Card 3 shows the 128-hex-char Seed and a passphrase flag
 - [ ] Card 4 shows the account xpub at `m/86'/0'/0'` and the master fingerprint

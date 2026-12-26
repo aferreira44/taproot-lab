@@ -1,0 +1,60 @@
+import { Callout, GuideArticle, TestVector } from "guide-kit";
+
+export const xOnlyExample = {
+  name: "X-only public key",
+  input: { format: "32-byte x coordinate (no 0x02/0x03 prefix)" },
+  expected: {
+    pubkey:
+      "a60869f0dbcf1dc659c9cecbaf8050135ea9e8cdc487053f1dc6880949dc684c",
+  },
+};
+
+<GuideArticle>
+
+# Taproot Guide
+
+How Schnorr signatures, key-path tweaks, MAST trees, and even-Y parity combine into a single 32-byte `bc1p` address.
+
+<Callout title="Standards in this lab">
+  Taproot builds on **BIP-340** (Schnorr), **BIP-341** (Taproot outputs), and **BIP-86** (default
+  key-path-only wallets).
+</Callout>
+
+## Schnorr Signatures
+
+Taproot replaces ECDSA with Schnorr signatures over secp256k1. Schnorr is linear: multiple keys
+and partial signatures can be aggregated into one compact 64-byte signature, so complex multisig
+spends can look like a single-key spend on-chain.
+
+<TestVector
+  name={xOnlyExample.name}
+  input={xOnlyExample.input}
+  expected={xOnlyExample.expected}
+/>
+
+## Key-Path vs. Script-Path
+
+Every Taproot output commits to two ways to spend: a fast, private **key-path** using one tweaked
+Schnorr signature, and an optional **script-path** fallback. This lab follows **BIP-86**, which
+commits to an unspendable script tree so only the key-path is used.
+
+- **Key-path (BIP-86):** the witness holds a single 64-byte Schnorr signature (`t = H_TapTweak(P)`).
+  Lowest fee and maximum privacy.
+- **Script-path:** reveals only the executed leaf script and its Merkle proof; unused branches stay
+  hidden (`t = H_TapTweak(P ‖ m)` when a script tree is present).
+
+## MAST and the Taproot Tweak
+
+**MAST** (Merkelized Alternative Script Trees) hashes each spending script into a leaf and folds
+them into one 32-byte Merkle root. That root tweaks the internal public key **P** to produce the
+on-chain output key **Q**. For **BIP-86** key-path-only outputs the script tree is empty, so
+`Q = P + H_TapTweak(P) · G`. When a script tree is committed, the tweak hashes **P** concatenated
+with the Merkle root instead (`H_TapTweak(P ‖ m)`).
+
+## Even-Y Parity
+
+Every x-coordinate on secp256k1 has two valid points: even and odd y. BIP-340 fixes y to be even
+so Taproot addresses carry only 32 bytes of key material. If derivation lands on an odd y, the
+signer negates the private key instead of broadcasting the parity bit.
+
+</GuideArticle>

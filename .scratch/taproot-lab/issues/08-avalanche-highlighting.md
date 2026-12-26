@@ -4,7 +4,7 @@
 
 **Blocked by:** 04, 05, 07
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] Every change diffs each Card's primary values against their previous values
 - [ ] Character-level diff for hex, base58 and bech32m values; word-level diff for the Mnemonic (all words marked changed when the word count changes)

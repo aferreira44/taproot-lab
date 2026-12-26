@@ -4,7 +4,7 @@
 
 **Blocked by:** 06
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] A flip button flips a random bit of the final Entropy bytes
 - [ ] A bit grid lets the user pick which bit to flip

@@ -4,10 +4,10 @@
 
 **Blocked by:** 04, 05, 09
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Each page explains its primitive step by step and runs the real code live via `<RunnableCode>`
-- [ ] Each page shows its official test vectors via `<TestVector>` and they pass
-- [ ] The pages import only from `guide-kit` and the shared crypto code
-- [ ] The relevant Cards' `Steps` and `Code` tabs link to the matching Build page
-- [ ] `/guide/build/bip32` is out of scope (v2)
+- [x] Each page explains its primitive step by step and runs the real code live via `<RunnableCode>`
+- [x] Each page shows its official test vectors via `<TestVector>` and they pass
+- [x] The pages import only from `guide-kit` and the shared crypto code
+- [x] The relevant Cards' `Steps` and `Code` tabs link to the matching Build page
+- [x] `/guide/build/bip32` is out of scope (v2)
