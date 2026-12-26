@@ -4,7 +4,7 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] MDX pages render as routes
 - [ ] `guide-kit` provides `<Callout>`, `<RunnableCode>` and `<TestVector>`, with no dependency on app state or app components

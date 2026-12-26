@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 (can run in parallel with feature work)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [x] `vite-plugin-pwa` (Workbox) precaches the whole build: tool, Guides and fonts
 - [x] Updates apply on the next full page load, with no `skipWaiting`, no auto-reload and no toast
