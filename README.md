@@ -30,7 +30,7 @@ pnpm test                    # 101 Vitest unit tests
 pnpm build                   # production build + service worker
 pnpm test:build              # asserts the bundle has no external origins
 pnpm exec playwright install --with-deps chromium
-pnpm test:e2e                # 32 Playwright specs (a11y, offline, vectors, CSP, diagrams)
+pnpm test:e2e                # 48 Playwright specs (a11y, offline, vectors, CSP, diagrams)
 ```
 
 ## What it does

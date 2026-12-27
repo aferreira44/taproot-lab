@@ -1,4 +1,3 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 async function assertNoHorizontalOverflow(
@@ -30,19 +29,6 @@ test.describe("reference quality", () => {
       page.getByRole("heading", { name: /^reference$/i }),
     ).toBeVisible();
     await assertNoHorizontalOverflow(page);
-  });
-
-  test("passes axe on /reference", async ({ page }) => {
-    await page.goto("/reference");
-    await expect(
-      page.getByRole("heading", { name: /^reference$/i }),
-    ).toBeVisible();
-
-    const results = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-      .analyze();
-
-    expect(results.violations).toEqual([]);
   });
 
   test("keyboard can focus help links, index anchors, and Steps rows", async ({

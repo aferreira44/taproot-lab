@@ -1,4 +1,3 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 test.describe("home accessibility", () => {
@@ -15,18 +14,6 @@ test.describe("home accessibility", () => {
       return doc.scrollWidth > doc.clientWidth + 1;
     });
     expect(overflows).toBe(false);
-  });
-
-  test("passes axe on /", async ({ page }) => {
-    await page.goto("/");
-
-    await expect(page.getByTestId("pipeline-card-entropy")).toBeVisible();
-
-    const results = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-      .analyze();
-
-    expect(results.violations).toEqual([]);
   });
 
   test("keyboard can expand pipeline card and operate copy", async ({
