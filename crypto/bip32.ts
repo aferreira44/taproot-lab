@@ -162,7 +162,7 @@ export function deriveChildPublic(
   if (tweak >= CURVE_ORDER) {
     throw new Error("Invalid public tweak");
   }
-  const point = secp256k1.Point.fromHex(parentPublicKey).add(
+  const point = secp256k1.Point.fromHex(bytesToHex(parentPublicKey)).add(
     secp256k1.Point.BASE.multiply(tweak),
   );
   const compressed = point.toBytes(true);
