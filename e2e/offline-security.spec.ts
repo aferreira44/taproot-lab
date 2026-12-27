@@ -15,7 +15,10 @@ function isExternalRequest(url: string): boolean {
 }
 
 test.describe("offline and network boundary", () => {
-  test("serves the lab and a guide with no external network requests", async ({ page, context }) => {
+  test("serves the lab and the reference with no external network requests", async ({
+    page,
+    context,
+  }) => {
     test.setTimeout(60_000);
     const external: string[] = [];
     page.on("request", (request) => {
@@ -25,7 +28,9 @@ test.describe("offline and network boundary", () => {
     });
 
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: /taproot & descriptors lab/i })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /taproot & descriptors lab/i }),
+    ).toBeVisible();
     await expect
       .poll(
         async () =>
@@ -43,27 +48,46 @@ test.describe("offline and network boundary", () => {
 
     await page.reload();
     await expect
-      .poll(async () => page.evaluate(() => navigator.serviceWorker.controller != null), {
-        timeout: 30_000,
-      })
+      .poll(
+        async () =>
+          page.evaluate(() => navigator.serviceWorker.controller != null),
+        {
+          timeout: 30_000,
+        },
+      )
       .toBe(true);
 
-    await page.getByRole("link", { name: /taproot guide/i }).click();
-    await expect(page.getByRole("heading", { name: /taproot guide/i })).toBeVisible();
+    await page.getByRole("link", { name: /^reference$/i }).click();
+    await expect(
+      page.getByRole("heading", { name: /^reference$/i }),
+    ).toBeVisible();
 
     expect(external).toEqual([]);
     await context.setOffline(true);
 
-    await page.goto("/guide/descriptors");
-    await expect(page.getByRole("heading", { name: /descriptors guide/i })).toBeVisible();
+    await page.goto("/reference");
+    await expect(
+      page.getByRole("heading", { name: /^reference$/i }),
+    ).toBeVisible();
+
+    await page.goto("/reference/build/bip32");
+    await expect(
+      page.getByRole("heading", { name: /build: bip32/i }),
+    ).toBeVisible();
 
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: /taproot & descriptors lab/i })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /taproot & descriptors lab/i }),
+    ).toBeVisible();
   });
 
-  test("does not persist secrets in storage, cookies, or the URL", async ({ page }) => {
+  test("does not persist secrets in storage, cookies, or the URL", async ({
+    page,
+  }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: /taproot & descriptors lab/i })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /taproot & descriptors lab/i }),
+    ).toBeVisible();
 
     await page.getByRole("button", { name: "Hex", exact: true }).click();
     await page
@@ -71,7 +95,7 @@ test.describe("offline and network boundary", () => {
       .fill("00000000000000000000000000000000");
     await page.getByLabel(/passphrase/i).fill("tutorial-secret");
 
-    await page.getByRole("link", { name: /taproot guide/i }).click();
+    await page.getByRole("link", { name: /^reference$/i }).click();
     await page.getByRole("link", { name: /^lab$/i }).click();
 
     const storage = await page.evaluate(async () => {

@@ -1,5 +1,7 @@
 # Taproot & Descriptors Lab: SPEC (v1)
 
+> Guides and Steps in this v1 spec are superseded by `.scratch/reference-page/spec.md`.
+
 Vocabulary follows `GLOSSARY.md`. Decisions are recorded in `docs/adr/0001`–`0003`.
 
 ## Goal
