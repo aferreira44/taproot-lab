@@ -4,10 +4,10 @@
 
 **Blocked by:** 02, 03
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Entropy source and Length link to `/reference#entropy`
-- [ ] Flip 1 bit links to `/reference#entropy-avalanche`, whose *Try it* block explains the effect
-- [ ] Passphrase links to `/reference#seed-passphrase`
-- [ ] The icons are keyboard-operable with visible focus and an accessible name, and the Controls' behaviour and the zero-noise rule on `/` are unchanged
-- [ ] The help-link integrity test covers these links
+- [x] Entropy source and Length link to `/reference#entropy`
+- [x] Flip 1 bit links to `/reference#entropy-avalanche`, whose *Try it* block explains the effect
+- [x] Passphrase links to `/reference#seed-passphrase`
+- [x] The icons are keyboard-operable with visible focus and an accessible name, and the Controls' behaviour and the zero-noise rule on `/` are unchanged
+- [x] The help-link integrity test covers these links

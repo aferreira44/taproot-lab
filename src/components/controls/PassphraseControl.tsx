@@ -1,3 +1,6 @@
+import { HelpLink } from "@/components/controls/HelpLink";
+import { routes } from "@/routes";
+
 type PassphraseControlProps = {
   value: string;
   onChange: (value: string) => void;
@@ -6,9 +9,18 @@ type PassphraseControlProps = {
 export function PassphraseControl({ value, onChange }: PassphraseControlProps) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor="passphrase-input" className="text-muted-foreground text-xs font-medium">
-        Passphrase (optional BIP-39 extension)
-      </label>
+      <div className="flex items-center gap-1">
+        <label
+          htmlFor="passphrase-input"
+          className="text-muted-foreground text-xs font-medium"
+        >
+          Passphrase (optional BIP-39 extension)
+        </label>
+        <HelpLink
+          to={`${routes.reference}#seed-passphrase`}
+          label="Help: passphrase"
+        />
+      </div>
       <input
         id="passphrase-input"
         type="password"

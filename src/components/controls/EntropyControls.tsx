@@ -1,10 +1,12 @@
 import { RefreshCw } from "lucide-react";
 
 import { FlipBitControls } from "@/components/controls/FlipBitControls";
+import { HelpLink } from "@/components/controls/HelpLink";
 import { Button } from "@/components/ui/button";
 import type { EntropyBitLength } from "@/crypto/entropy";
 import { focusRingClass } from "@/lib/focus";
 import { cn } from "@/lib/utils";
+import { routes } from "@/routes";
 
 export type EntropySource = "random" | "hex" | "dice";
 
@@ -74,6 +76,10 @@ export function EntropyControls({
             aria-label="Entropy source"
             className="border-border bg-muted inline-flex max-w-full flex-wrap gap-1 rounded-md border p-1"
           >
+            <HelpLink
+              to={`${routes.reference}#entropy`}
+              label="Help: entropy source"
+            />
             {SOURCES.map(({ id, label }) => (
               <button
                 key={id}
@@ -101,6 +107,10 @@ export function EntropyControls({
               lengthControlDisabled && "opacity-50",
             )}
           >
+            <HelpLink
+              to={`${routes.reference}#entropy`}
+              label="Help: entropy length"
+            />
             {([128, 256] as const).map((bits) => (
               <button
                 key={bits}

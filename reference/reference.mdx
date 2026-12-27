@@ -88,6 +88,16 @@ and **99** rolls ~256 bits. **99** is the common convention before SHA-256 mixes
 
 </ReferenceSubsection>
 
+<ReferenceSubsection id="entropy-avalanche" title="Flip 1 bit">
+
+### Try it
+
+On the lab, **Flip 1 bit** changes a single entropy bit. Cards 1–6 all highlight because every later
+value is derived from those bits. A one-bit change in a good source should avalanche through the
+whole pipeline.
+
+</ReferenceSubsection>
+
 </ReferenceSection>
 
 <ReferenceSection id="mnemonic" title="Mnemonic">
@@ -153,6 +163,11 @@ Card 4 (Account key) consumes this 64-byte seed.
 <ReferenceSubsection id="seed-passphrase" title="Passphrase">
 
 Any UTF-8 passphrase is valid — including empty. A wrong passphrase is not an error; it produces a different wallet.
+
+### Try it
+
+Type a passphrase on the lab. Cards 3–6 change; Entropy and Mnemonic stay the same, because the
+passphrase is mixed in only when the Seed is stretched.
 
 <TestVector
   name={abandonSeedTrezorVector.name}

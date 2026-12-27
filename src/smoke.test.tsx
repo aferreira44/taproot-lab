@@ -16,14 +16,18 @@ describe("smoke", () => {
     expect(
       screen.getByRole("heading", { name: /taproot & descriptors lab/i }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /taproot guide/i })).toHaveAttribute(
-      "href",
-      routes.guideTaproot,
-    );
-    expect(screen.getByRole("link", { name: /descriptors guide/i })).toHaveAttribute(
-      "href",
-      routes.guideDescriptors,
-    );
+    expect(
+      screen.getByRole("link", { name: /taproot guide/i }),
+    ).toHaveAttribute("href", routes.guideTaproot);
+    expect(
+      screen.getByRole("link", { name: /descriptors guide/i }),
+    ).toHaveAttribute("href", routes.guideDescriptors);
+    expect(
+      screen.getByRole("link", { name: "Help: entropy source" }),
+    ).toHaveAttribute("href", `${routes.reference}#entropy`);
+    expect(
+      screen.getByRole("link", { name: "Help: passphrase" }),
+    ).toHaveAttribute("href", `${routes.reference}#seed-passphrase`);
   });
 
   it("registers the reference route constant", () => {
