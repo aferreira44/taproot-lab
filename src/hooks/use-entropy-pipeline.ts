@@ -67,11 +67,7 @@ export function useEntropyPipeline(initialBits: EntropyBitLength = 128) {
       setDiceInput(generateRandomDiceRolls(bitLength));
       return;
     }
-    const next = generateRandomEntropy(displayBitLength);
-    setRandomEntropy(next);
-    if (source === "hex") {
-      setHexInput(entropyToHex(next));
-    }
+    setRandomEntropy(generateRandomEntropy(displayBitLength));
   }, [source, displayBitLength, bitLength]);
 
   const changeSource = useCallback(
