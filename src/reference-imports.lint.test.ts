@@ -4,16 +4,23 @@ import { ESLint } from "eslint";
 import { describe, expect, it } from "vitest";
 
 describe("portable MDX import restrictions", () => {
-  const config = path.join(process.cwd(), "eslint.reference-imports.fixture.config.js");
+  const config = path.join(
+    process.cwd(),
+    "eslint.reference-imports.fixture.config.js",
+  );
 
   it("rejects imports from outside reference-kit and crypto in guides", async () => {
     const eslint = new ESLint({ overrideConfigFile: config });
-    const results = await eslint.lintFiles(["src/test/fixtures/forbidden-guide-import.mdx"]);
+    const results = await eslint.lintFiles([
+      "src/test/fixtures/forbidden-guide-import.mdx",
+    ]);
 
     expect(results).toHaveLength(1);
     expect(results[0]?.errorCount).toBeGreaterThan(0);
     expect(
-      results[0]?.messages.some((message) => message.ruleId === "no-restricted-imports"),
+      results[0]?.messages.some(
+        (message) => message.ruleId === "no-restricted-imports",
+      ),
     ).toBe(true);
   });
 
@@ -26,7 +33,9 @@ describe("portable MDX import restrictions", () => {
     expect(results).toHaveLength(1);
     expect(results[0]?.errorCount).toBeGreaterThan(0);
     expect(
-      results[0]?.messages.some((message) => message.ruleId === "no-restricted-imports"),
+      results[0]?.messages.some(
+        (message) => message.ruleId === "no-restricted-imports",
+      ),
     ).toBe(true);
   });
 
@@ -39,7 +48,9 @@ describe("portable MDX import restrictions", () => {
     expect(results).toHaveLength(1);
     expect(results[0]?.errorCount).toBeGreaterThan(0);
     expect(
-      results[0]?.messages.some((message) => message.ruleId === "no-restricted-imports"),
+      results[0]?.messages.some(
+        (message) => message.ruleId === "no-restricted-imports",
+      ),
     ).toBe(true);
   });
 });

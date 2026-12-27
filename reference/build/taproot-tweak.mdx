@@ -62,21 +62,21 @@ produce the x-only Output Key fed to bech32m.
   source={`import { tweakKeyPathPublicKeyWithTrace } from "crypto";
 
 tweakKeyPathPublicKeyWithTrace(compressedPublicKey);`}
-  run={() => {
-    const traced = tweakKeyPathPublicKeyWithTrace(
-      hexToBytes(abandonReceiveTweak.input.compressedPubKey),
-    );
-    return JSON.stringify(
-      {
-        internalKey: bytesToHex(traced.result.internalXOnly),
-        tweak: bytesToHex(traced.result.tweak),
-        outputKey: bytesToHex(traced.result.outputXOnly),
-        trace: traced.trace,
-      },
-      null,
-      2,
-    );
-  }}
+run={() => {
+const traced = tweakKeyPathPublicKeyWithTrace(
+hexToBytes(abandonReceiveTweak.input.compressedPubKey),
+);
+return JSON.stringify(
+{
+internalKey: bytesToHex(traced.result.internalXOnly),
+tweak: bytesToHex(traced.result.tweak),
+outputKey: bytesToHex(traced.result.outputXOnly),
+trace: traced.trace,
+},
+null,
+2,
+);
+}}
 />
 
 </GuideArticle>

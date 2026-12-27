@@ -98,7 +98,11 @@ export function traceRowsToFlowDiagram(
       const isPipelineSource = firstInputRow;
       firstInputRow = false;
 
-      for (let fieldIndex = 0; fieldIndex < outputEntries.length; fieldIndex++) {
+      for (
+        let fieldIndex = 0;
+        fieldIndex < outputEntries.length;
+        fieldIndex++
+      ) {
         const [key, value] = outputEntries[fieldIndex]!;
         const id = `r${i}-${slug(key)}`;
         const kind: FlowBox["kind"] = isPipelineSource ? "source" : "value";
@@ -166,7 +170,12 @@ export function traceRowsToFlowDiagram(
           boxId = valueToBoxId.get(inputVal);
         }
         if (!boxId) {
-          boxId = ensureValueBox(`r${i}-in-${slug(key)}`, "value", key, inputVal);
+          boxId = ensureValueBox(
+            `r${i}-in-${slug(key)}`,
+            "value",
+            key,
+            inputVal,
+          );
         }
         addArrow(boxId, opId);
       }
@@ -204,7 +213,10 @@ export function traceRowsToFlowDiagram(
       }
     }
 
-    if (row.operation === "NFKD + salt" || row.title === "Password and salt (NFKD)") {
+    if (
+      row.operation === "NFKD + salt" ||
+      row.title === "Password and salt (NFKD)"
+    ) {
       const inputRowIdx = rows.findIndex((r) => r.operation === "input");
       if (inputRowIdx >= 0) {
         const mnemonicId = outputBoxByRowKey.get(`${inputRowIdx}:mnemonic`);
@@ -221,10 +233,12 @@ export function traceRowsToFlowDiagram(
     }
 
     if (isTemplateRow) {
-      const keyOriginId = [...outputBoxByRowKey.entries()]
-        .find(([k]) => k.endsWith(":keyOrigin"))
-        ?.[1];
-      const accountXpubRowIdx = rows.findIndex((r) => r.title === "Account xpub");
+      const keyOriginId = [...outputBoxByRowKey.entries()].find(([k]) =>
+        k.endsWith(":keyOrigin"),
+      )?.[1];
+      const accountXpubRowIdx = rows.findIndex(
+        (r) => r.title === "Account xpub",
+      );
       const xpubId =
         accountXpubRowIdx >= 0
           ? outputBoxByRowKey.get(`${accountXpubRowIdx}:accountXpub`)

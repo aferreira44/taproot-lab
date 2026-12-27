@@ -265,7 +265,9 @@ export function HomePage() {
                   rows={entropyTrace.trace}
                   diagramId="entropy-steps"
                   diagramTitle="Entropy"
-                  diagramContext={{ entropySourceLabel: entropySourceLabel(source) }}
+                  diagramContext={{
+                    entropySourceLabel: entropySourceLabel(source),
+                  }}
                 />
               ) : null
             }

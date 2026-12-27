@@ -14,7 +14,8 @@ describe("parseHexEntropyInput", () => {
   });
 
   it("accepts 64 hex chars as 256-bit entropy", () => {
-    const raw = "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff";
+    const raw =
+      "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff";
     const result = parseHexEntropyInput(raw);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
@@ -23,15 +24,22 @@ describe("parseHexEntropyInput", () => {
   });
 
   it("strips whitespace and a 0x prefix", () => {
-    const result = parseHexEntropyInput("0x00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00");
+    const result = parseHexEntropyInput(
+      "0x00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+    );
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.bitLength).toBe(128);
-    expect(entropyToHex(result.entropy)).toBe("00000000000000000000000000000000");
+    expect(entropyToHex(result.entropy)).toBe(
+      "00000000000000000000000000000000",
+    );
   });
 
   it("rejects invalid lengths", () => {
-    expect(parseHexEntropyInput("abc")).toEqual({ ok: false, reason: "length" });
+    expect(parseHexEntropyInput("abc")).toEqual({
+      ok: false,
+      reason: "length",
+    });
     expect(parseHexEntropyInput("")).toEqual({ ok: false, reason: "length" });
   });
 

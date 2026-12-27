@@ -30,10 +30,7 @@ describe("abandon reference section diagrams", () => {
     const { entropy, mnemonic, seed, accountKey, address, descriptor } =
       abandonReferenceDiagrams;
 
-    expectDiagramShowsVector(
-      entropy,
-      allZeroEntropyVector.input.entropyHex,
-    );
+    expectDiagramShowsVector(entropy, allZeroEntropyVector.input.entropyHex);
     expectDiagramShowsVector(
       mnemonic,
       abandonMnemonicChecksumVector.expected.checksumBits,
@@ -51,14 +48,8 @@ describe("abandon reference section diagrams", () => {
       accountKey,
       abandonAccountKeyVector.expected.accountXpub,
     );
-    expectDiagramShowsVector(
-      address,
-      abandonAddressVector.expected.address,
-    );
-    expectDiagramShowsVector(
-      address,
-      abandonAddressVector.expected.outputKey,
-    );
+    expectDiagramShowsVector(address, abandonAddressVector.expected.address);
+    expectDiagramShowsVector(address, abandonAddressVector.expected.outputKey);
     expectDiagramShowsVector(
       descriptor,
       abandonDescriptorVector.expected.descriptor,

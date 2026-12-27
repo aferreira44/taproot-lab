@@ -11,7 +11,9 @@ export type EntropyDisplay = {
 // --- code tab: composing functions (collapsed in the app UI) ---
 
 /** Steps for Card 1: hex and binary views of the same entropy bytes. */
-export function entropyDisplayWithTrace(entropy: Uint8Array): CryptoTraceResult<EntropyDisplay> {
+export function entropyDisplayWithTrace(
+  entropy: Uint8Array,
+): CryptoTraceResult<EntropyDisplay> {
   const hex = bytesToHex(entropy);
   const binary = bytesToBitString(entropy);
   const bitCount = entropy.length * 8;
@@ -21,7 +23,8 @@ export function entropyDisplayWithTrace(entropy: Uint8Array): CryptoTraceResult<
     trace: [
       {
         title: "Entropy bytes as hex",
-        description: "The unpredictable bytes from your source, shown as hexadecimal pairs.",
+        description:
+          "The unpredictable bytes from your source, shown as hexadecimal pairs.",
         operation: "format",
         inputs: { bytes: String(entropy.length) },
         output: { hex },

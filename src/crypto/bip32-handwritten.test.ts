@@ -35,7 +35,12 @@ describe("hand-written BIP-32 in crypto/", () => {
   });
 
   it("matches @scure/bip32 on random seeds and varied paths", () => {
-    const paths = ["m/84'/0'/0'", "m/86'/0'/0'", "m/44'/0'/0'/0/0", "m/0'/1/2'"];
+    const paths = [
+      "m/84'/0'/0'",
+      "m/86'/0'/0'",
+      "m/44'/0'/0'/0/0",
+      "m/0'/1/2'",
+    ];
     for (let i = 0; i < 12; i++) {
       const seed =
         i % 2 === 0
@@ -43,8 +48,12 @@ describe("hand-written BIP-32 in crypto/", () => {
           : mnemonicToSeedBytes(ABANDON_MNEMONIC, `passphrase-${i}`);
       const scureMaster = HDKey.fromMasterSeed(seed);
       for (const path of paths) {
-        expect(derivePathXpub(seed, path)).toBe(scureMaster.derive(path).publicExtendedKey);
-        expect(derivePathXprv(seed, path)).toBe(scureMaster.derive(path).privateExtendedKey);
+        expect(derivePathXpub(seed, path)).toBe(
+          scureMaster.derive(path).publicExtendedKey,
+        );
+        expect(derivePathXprv(seed, path)).toBe(
+          scureMaster.derive(path).privateExtendedKey,
+        );
       }
     }
   });

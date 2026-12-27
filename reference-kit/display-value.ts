@@ -3,7 +3,8 @@ export const DISPLAY_VALUE_COLLAPSE_THRESHOLD = 48;
 export const DISPLAY_VALUE_HEAD_TAIL = 20;
 
 export function formatDisplayValue(value: string, expanded: boolean): string {
-  if (expanded || value.length <= DISPLAY_VALUE_COLLAPSE_THRESHOLD) return value;
+  if (expanded || value.length <= DISPLAY_VALUE_COLLAPSE_THRESHOLD)
+    return value;
   return `${value.slice(0, DISPLAY_VALUE_HEAD_TAIL)}…${value.slice(-DISPLAY_VALUE_HEAD_TAIL)}`;
 }
 

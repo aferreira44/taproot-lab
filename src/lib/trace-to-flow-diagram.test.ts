@@ -62,9 +62,13 @@ describe("traceRowsToFlowDiagram", () => {
     expect(index(shaOp!.id)).toBeLessThan(index(mnemonic!.id));
 
     const groupsId = boxes.find((b) => b.label === "groups")?.id;
-    const wordlistOp = boxes.find((b) => b.label === "Wordlist index per group")?.id;
+    const wordlistOp = boxes.find(
+      (b) => b.label === "Wordlist index per group",
+    )?.id;
     if (groupsId && wordlistOp) {
-      expect(arrows.some((a) => a.from === groupsId && a.to === wordlistOp)).toBe(true);
+      expect(
+        arrows.some((a) => a.from === groupsId && a.to === wordlistOp),
+      ).toBe(true);
     }
   });
 });

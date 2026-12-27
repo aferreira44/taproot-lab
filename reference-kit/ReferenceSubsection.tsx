@@ -6,7 +6,11 @@ export type ReferenceSubsectionProps = {
   children?: ReactNode;
 };
 
-export function ReferenceSubsection({ id, title, children }: ReferenceSubsectionProps) {
+export function ReferenceSubsection({
+  id,
+  title,
+  children,
+}: ReferenceSubsectionProps) {
   return (
     <div
       id={id}
@@ -15,7 +19,9 @@ export function ReferenceSubsection({ id, title, children }: ReferenceSubsection
     >
       <h3 className="text-base font-semibold tracking-tight">{title}</h3>
       {children ? (
-        <div className="text-muted-foreground space-y-2 text-sm leading-relaxed">{children}</div>
+        <div className="text-muted-foreground space-y-2 text-sm leading-relaxed">
+          {children}
+        </div>
       ) : null}
     </div>
   );

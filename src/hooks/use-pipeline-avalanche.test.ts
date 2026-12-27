@@ -83,6 +83,8 @@ describe("usePipelineAvalanche", () => {
 
     rerender({ cards: cardsA });
     rerender({ cards: cardsB });
-    expect(result.current.announcementRevision).toBeGreaterThan(revisionAfterFirst);
+    expect(result.current.announcementRevision).toBeGreaterThan(
+      revisionAfterFirst,
+    );
   });
 });

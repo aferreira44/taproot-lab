@@ -32,7 +32,9 @@ test.describe("steps flow diagrams for remaining cards", () => {
       .filter({ hasText: "Source" })
       .first()
       .locator("xpath=ancestor::div[contains(@class,'rounded-lg')][1]");
-    await expect(sourceBox.getByText("Entropy source", { exact: true })).toBeVisible();
+    await expect(
+      sourceBox.getByText("Entropy source", { exact: true }),
+    ).toBeVisible();
     await expect(sourceBox.getByText("Hex", { exact: true })).toBeVisible();
 
     const hexBox = diagram
@@ -96,13 +98,19 @@ test.describe("steps flow diagrams for remaining cards", () => {
     const diagram = card.getByTestId("flow-diagram-account-key-steps");
     await expect(diagram).toBeVisible();
 
-    await expect(diagram.getByText("From Card 3: seed", { exact: true })).toBeVisible();
-    await expect(diagram.getByText("Hidden — reveal to inspect.")).toBeVisible();
+    await expect(
+      diagram.getByText("From Card 3: seed", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      diagram.getByText("Hidden — reveal to inspect."),
+    ).toBeVisible();
 
     await diagram.getByRole("button", { name: /^reveal$/i }).click();
 
     await expect(
-      diagram.locator("p.text-sm.font-semibold").filter({ hasText: /^accountXprv$/ }),
+      diagram
+        .locator("p.text-sm.font-semibold")
+        .filter({ hasText: /^accountXprv$/ }),
     ).toBeVisible();
     const xpubBox = diagram
       .locator("p.text-sm.font-semibold")
@@ -112,7 +120,9 @@ test.describe("steps flow diagrams for remaining cards", () => {
     await expect(xpubBox.getByText(ABANDON_ACCOUNT_XPUB)).toBeVisible();
   });
 
-  test("address diagram links from account key to bech32 address", async ({ page }) => {
+  test("address diagram links from account key to bech32 address", async ({
+    page,
+  }) => {
     await abandonHexPipeline(page);
 
     const card = page.getByTestId("pipeline-card-address");
@@ -123,7 +133,9 @@ test.describe("steps flow diagrams for remaining cards", () => {
     const diagram = card.getByTestId("flow-diagram-address-steps");
     await expect(diagram).toBeVisible();
 
-    await expect(diagram.getByText("From Card 4: account key", { exact: true })).toBeVisible();
+    await expect(
+      diagram.getByText("From Card 4: account key", { exact: true }),
+    ).toBeVisible();
     const addressBox = diagram
       .locator("p.text-sm.font-semibold")
       .filter({ hasText: /^address$/ })
@@ -133,7 +145,9 @@ test.describe("steps flow diagrams for remaining cards", () => {
     await expect(addressBox.getByText(BIP86_ADDRESS)).toBeVisible();
   });
 
-  test("descriptor diagram comes from account key, not address", async ({ page }) => {
+  test("descriptor diagram comes from account key, not address", async ({
+    page,
+  }) => {
     await abandonHexPipeline(page);
 
     const card = page.getByTestId("pipeline-card-descriptor");
@@ -143,8 +157,12 @@ test.describe("steps flow diagrams for remaining cards", () => {
     const diagram = card.getByTestId("flow-diagram-descriptor-steps");
     await expect(diagram).toBeVisible();
 
-    await expect(diagram.getByText("From Card 4: account key", { exact: true })).toBeVisible();
-    await expect(diagram.getByText("From Card 5", { exact: false })).toHaveCount(0);
+    await expect(
+      diagram.getByText("From Card 4: account key", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      diagram.getByText("From Card 5", { exact: false }),
+    ).toHaveCount(0);
     await expect(diagram.getByText(BIP86_ADDRESS)).toHaveCount(0);
 
     const descriptorBox = diagram

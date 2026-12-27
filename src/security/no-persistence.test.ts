@@ -8,7 +8,11 @@ function walkSourceFiles(dir: string, acc: string[] = []): string[] {
   for (const entry of readdirSync(dir)) {
     const full = path.join(dir, entry);
     const base = path.basename(full);
-    if (base === "node_modules" || base === "test" || base.endsWith(".test.ts")) {
+    if (
+      base === "node_modules" ||
+      base === "test" ||
+      base.endsWith(".test.ts")
+    ) {
       continue;
     }
     if (statSync(full).isDirectory()) {

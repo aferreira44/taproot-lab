@@ -13,9 +13,9 @@ test("mnemonic steps diagram matches card entropy source and mnemonic output", a
   await page.getByLabel(/hex entropy/i).fill(ABANDON_ENTROPY);
 
   const mnemonicCard = page.getByTestId("pipeline-card-mnemonic");
-  await expect(mnemonicCard.getByTestId("card-primary-value").first()).toContainText(
-    ABANDON_MNEMONIC,
-  );
+  await expect(
+    mnemonicCard.getByTestId("card-primary-value").first(),
+  ).toContainText(ABANDON_MNEMONIC);
 
   await mnemonicCard.getByRole("button", { name: /steps & code/i }).click();
 
@@ -27,7 +27,9 @@ test("mnemonic steps diagram matches card entropy source and mnemonic output", a
     .filter({ hasText: "Source" })
     .first()
     .locator("xpath=ancestor::div[contains(@class,'rounded-lg')][1]");
-  await expect(sourceBox.getByText("From Card 1: entropy", { exact: true })).toBeVisible();
+  await expect(
+    sourceBox.getByText("From Card 1: entropy", { exact: true }),
+  ).toBeVisible();
   await expect(sourceBox.getByText(ABANDON_ENTROPY)).toBeVisible();
 
   const mnemonicBox = diagram

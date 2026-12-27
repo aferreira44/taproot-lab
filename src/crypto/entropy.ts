@@ -9,7 +9,9 @@ export function generateRandomEntropy(bitLength: EntropyBitLength): Uint8Array {
 }
 
 export function entropyToHex(entropy: Uint8Array): string {
-  return Array.from(entropy, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return Array.from(entropy, (byte) => byte.toString(16).padStart(2, "0")).join(
+    "",
+  );
 }
 
 export function entropyBitCount(entropy: Uint8Array): number {

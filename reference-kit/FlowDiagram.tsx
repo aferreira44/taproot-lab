@@ -50,7 +50,10 @@ const kindLabel: Record<FlowBoxKind, string> = {
   value: "Value",
 };
 
-function buildTextAlternative(data: FlowDiagramData, boxMap: Map<string, FlowBox>): string {
+function buildTextAlternative(
+  data: FlowDiagramData,
+  boxMap: Map<string, FlowBox>,
+): string {
   const lines: string[] = ["Text alternative."];
   data.boxes.forEach((box, index) => {
     lines.push(`${index + 1}. ${kindLabel[box.kind]}: ${box.label}`);
@@ -212,7 +215,9 @@ function FlowValueBody({ box }: { box: FlowBox }) {
   if (box.sensitive && !revealed) {
     return (
       <div className="flex flex-wrap items-center gap-2 text-xs">
-        <span className="text-muted-foreground">Hidden — reveal to inspect.</span>
+        <span className="text-muted-foreground">
+          Hidden — reveal to inspect.
+        </span>
         <DiagramButton onClick={() => setRevealed(true)}>Reveal</DiagramButton>
       </div>
     );
@@ -224,7 +229,7 @@ function FlowValueBody({ box }: { box: FlowBox }) {
 
   return (
     <div className="flex flex-wrap items-start gap-2 text-xs">
-      <code className="font-mono [overflow-wrap:anywhere] min-w-0 flex-1 break-all tabular-nums">
+      <code className="min-w-0 flex-1 font-mono [overflow-wrap:anywhere] break-all tabular-nums">
         {formatDisplayValue(value, expanded)}
       </code>
       {long ? (
@@ -232,7 +237,9 @@ function FlowValueBody({ box }: { box: FlowBox }) {
           {expanded ? "Collapse" : "Expand"}
         </DiagramButton>
       ) : null}
-      <DiagramButton onClick={() => void copyDisplayValue(value)}>Copy</DiagramButton>
+      <DiagramButton onClick={() => void copyDisplayValue(value)}>
+        Copy
+      </DiagramButton>
     </div>
   );
 }
@@ -262,12 +269,17 @@ function FlowBoxCard({ box }: { box: FlowBox }) {
     <div
       className={`border-border max-w-full min-w-0 flex-1 rounded-lg border p-3 sm:max-w-[14rem] sm:flex-none ${shapeClass}`}
     >
-      <p className="text-muted-foreground mb-1 text-[10px] font-semibold tracking-wide uppercase" data-box-kind>
+      <p
+        className="text-muted-foreground mb-1 text-[10px] font-semibold tracking-wide uppercase"
+        data-box-kind
+      >
         {kind}
       </p>
       <BoxTitle box={box} />
       {box.kind === "operation" && box.value ? (
-        <p className="text-muted-foreground mt-1 text-xs leading-relaxed">{box.value}</p>
+        <p className="text-muted-foreground mt-1 text-xs leading-relaxed">
+          {box.value}
+        </p>
       ) : null}
       {box.kind !== "operation" ? <FlowValueBody box={box} /> : null}
     </div>
@@ -317,7 +329,10 @@ function FlowSegmentView({
             return (
               <Fragment key={id}>
                 {index > 0 ? (
-                  <span className="text-muted-foreground self-center text-xs" aria-hidden="true">
+                  <span
+                    className="text-muted-foreground self-center text-xs"
+                    aria-hidden="true"
+                  >
                     +
                   </span>
                 ) : null}
@@ -333,7 +348,7 @@ function FlowSegmentView({
   }
 
   return (
-    <div className="flex w-full min-w-0 flex-col gap-2 border-border border-l-2 pl-3 sm:border-l-0 sm:pl-0">
+    <div className="border-border flex w-full min-w-0 flex-col gap-2 border-l-2 pl-3 sm:border-l-0 sm:pl-0">
       {forkFromLabel ? (
         <p className="text-muted-foreground sr-only">
           Branches from {forkFromLabel}
@@ -344,7 +359,10 @@ function FlowSegmentView({
           const box = boxMap.get(id);
           if (!box) return null;
           return (
-            <div key={id} className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
+            <div
+              key={id}
+              className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center"
+            >
               <FlowArrowGlyph label="branch" />
               <FlowBoxCard box={box} />
             </div>
@@ -356,7 +374,8 @@ function FlowSegmentView({
 }
 
 export function FlowDiagram({ title, data, id }: FlowDiagramProps) {
-  const figureId = id ?? `flow-diagram-${title.replace(/\s+/g, "-").toLowerCase()}`;
+  const figureId =
+    id ?? `flow-diagram-${title.replace(/\s+/g, "-").toLowerCase()}`;
   const boxMap = useMemo(
     () => new Map(data.boxes.map((box) => [box.id, box])),
     [data.boxes],
@@ -381,12 +400,14 @@ export function FlowDiagram({ title, data, id }: FlowDiagramProps) {
         {title}
       </p>
       <div className="max-w-full min-w-0 overflow-x-auto sm:overflow-x-auto">
-        <div className="flex min-w-min max-w-full flex-col items-stretch gap-2 sm:flex-row sm:flex-nowrap sm:items-center">
+        <div className="flex max-w-full min-w-min flex-col items-stretch gap-2 sm:flex-row sm:flex-nowrap sm:items-center">
           {segments.map((segment, index) => {
             const nodes: ReactNode[] = [];
 
             if (index > 0 && segment.type !== "fork") {
-              nodes.push(<FlowArrowGlyph key={`arrow-${index}`} label="next" />);
+              nodes.push(
+                <FlowArrowGlyph key={`arrow-${index}`} label="next" />,
+              );
             }
 
             if (segment.type === "fork") {
@@ -401,7 +422,11 @@ export function FlowDiagram({ title, data, id }: FlowDiagramProps) {
               );
             } else {
               nodes.push(
-                <FlowSegmentView key={`seg-${index}`} segment={segment} boxMap={boxMap} />,
+                <FlowSegmentView
+                  key={`seg-${index}`}
+                  segment={segment}
+                  boxMap={boxMap}
+                />,
               );
             }
 

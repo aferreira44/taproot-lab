@@ -14,7 +14,9 @@ export function LabSessionProvider({ children }: { children: ReactNode }) {
   const [passphrase, setPassphrase] = useState("");
 
   return (
-    <LabSessionContext.Provider value={{ ...pipeline, passphrase, setPassphrase }}>
+    <LabSessionContext.Provider
+      value={{ ...pipeline, passphrase, setPassphrase }}
+    >
       {children}
     </LabSessionContext.Provider>
   );

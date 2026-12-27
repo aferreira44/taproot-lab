@@ -11,7 +11,9 @@ describe("vercel.json CSP", () => {
 
     const headerRules = config.headers ?? [];
     const allHeaders = headerRules.flatMap((rule) => rule.headers);
-    const csp = allHeaders.find((h) => h.key.toLowerCase() === "content-security-policy");
+    const csp = allHeaders.find(
+      (h) => h.key.toLowerCase() === "content-security-policy",
+    );
 
     expect(csp?.value).toContain("default-src 'self'");
     expect(csp?.value).toContain("connect-src 'self'");

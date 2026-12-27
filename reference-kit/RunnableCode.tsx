@@ -14,7 +14,9 @@ export function RunnableCode({ title, source, run }: RunnableCodeProps) {
   const handleRun = () => {
     try {
       const result = run();
-      setOutput(typeof result === "string" ? result : JSON.stringify(result, null, 2));
+      setOutput(
+        typeof result === "string" ? result : JSON.stringify(result, null, 2),
+      );
       setError(null);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : String(caught));

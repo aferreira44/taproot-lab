@@ -9,7 +9,9 @@ test.describe("reference page", () => {
     await expect(
       page.getByRole("heading", { name: /^reference$/i }),
     ).toBeVisible();
-    await expect(page.getByTestId("flow-diagram-pipeline-overview")).toBeVisible();
+    await expect(
+      page.getByTestId("flow-diagram-pipeline-overview"),
+    ).toBeVisible();
     for (const id of [
       "entropy",
       "mnemonic",
@@ -32,9 +34,13 @@ test.describe("reference page", () => {
   }) => {
     await page.goto("/reference");
     const diagram = page.getByTestId("flow-diagram-pipeline-overview");
-    await expect(diagram.getByText("Account Key", { exact: true })).toBeVisible();
+    await expect(
+      diagram.getByText("Account Key", { exact: true }),
+    ).toBeVisible();
     await expect(diagram.getByText("Address", { exact: true })).toBeVisible();
-    await expect(diagram.getByText("Descriptor", { exact: true })).toBeVisible();
+    await expect(
+      diagram.getByText("Descriptor", { exact: true }),
+    ).toBeVisible();
 
     const alt = diagram.locator("figcaption");
     await expect(alt).toContainText(/Account Key → Address/);

@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Class-based dark, synced from prefers-color-scheme (see index.html). Matches references/ + DESIGN.md. */
+/* Class-based dark, synced from prefers-color-scheme (see index.html). Matches docs/design/references/ + DESIGN.md. */
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {

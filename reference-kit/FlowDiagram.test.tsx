@@ -22,7 +22,9 @@ describe("FlowDiagram", () => {
 
     render(<FlowDiagram title="Mnemonic checksum" data={data} />);
 
-    const alt = screen.getByText(/text alternative/i, { selector: "figcaption" });
+    const alt = screen.getByText(/text alternative/i, {
+      selector: "figcaption",
+    });
     expect(alt).toHaveTextContent(/1\. Source: Entropy/);
     expect(alt).toHaveTextContent(/2\. Operation: SHA-256/);
     expect(alt).toHaveTextContent(/3\. Value: Hash/);
@@ -34,7 +36,12 @@ describe("FlowDiagram", () => {
     const data: FlowDiagramData = {
       boxes: [
         { id: "s", kind: "source", label: "From Card 1", value: "hex" },
-        { id: "o", kind: "operation", label: "PBKDF2", href: "/reference#seed" },
+        {
+          id: "o",
+          kind: "operation",
+          label: "PBKDF2",
+          href: "/reference#seed",
+        },
         { id: "v", kind: "value", label: "Seed", value: "64 bytes" },
       ],
       arrows: [
@@ -88,7 +95,14 @@ describe("FlowDiagram", () => {
 
   it("links operation boxes when href is set", () => {
     const data: FlowDiagramData = {
-      boxes: [{ id: "op", kind: "operation", label: "bech32m", href: "/reference#address" }],
+      boxes: [
+        {
+          id: "op",
+          kind: "operation",
+          label: "bech32m",
+          href: "/reference#address",
+        },
+      ],
       arrows: [],
     };
 
@@ -122,10 +136,9 @@ describe("FlowDiagram", () => {
 
     render(<FlowDiagram title="Seed" data={data} />);
 
-    expect(screen.getByRole("link", { name: /From Card 1: Entropy/i })).toHaveAttribute(
-      "href",
-      "/reference#entropy",
-    );
+    expect(
+      screen.getByRole("link", { name: /From Card 1: Entropy/i }),
+    ).toHaveAttribute("href", "/reference#entropy");
     expect(screen.getByText("2048 rounds")).toBeInTheDocument();
   });
 

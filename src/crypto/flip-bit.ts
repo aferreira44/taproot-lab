@@ -39,7 +39,8 @@ export function randomBitIndex(entropy: Uint8Array): number {
   const bytes = new Uint8Array(4);
   crypto.getRandomValues(bytes);
   const value =
-    ((bytes[0]! << 24) | (bytes[1]! << 16) | (bytes[2]! << 8) | bytes[3]!) >>> 0;
+    ((bytes[0]! << 24) | (bytes[1]! << 16) | (bytes[2]! << 8) | bytes[3]!) >>>
+    0;
   return value % bitCount;
 }
 

@@ -44,13 +44,19 @@ test.describe("avalanche highlighting", () => {
       .getByLabel(/hex entropy/i)
       .fill("00000000000000000000000000000000");
 
-    await page.getByLabel(/passphrase \(optional bip-39 extension\)/i).fill("extra");
+    await page
+      .getByLabel(/passphrase \(optional bip-39 extension\)/i)
+      .fill("extra");
 
     await expect(
-      page.getByTestId("pipeline-card-entropy").getByTestId("card-avalanche-skipped"),
+      page
+        .getByTestId("pipeline-card-entropy")
+        .getByTestId("card-avalanche-skipped"),
     ).toBeVisible();
     await expect(
-      page.getByTestId("pipeline-card-mnemonic").getByTestId("card-avalanche-skipped"),
+      page
+        .getByTestId("pipeline-card-mnemonic")
+        .getByTestId("card-avalanche-skipped"),
     ).toBeVisible();
     await expect(
       page.getByTestId("pipeline-card-seed").locator("mark"),

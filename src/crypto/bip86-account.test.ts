@@ -1,7 +1,10 @@
 import { mnemonicToSeedSync } from "@scure/bip39";
 import { describe, expect, it } from "vitest";
 
-import { deriveAccountKeyFromSeed, formatMasterFingerprint } from "@/crypto/account";
+import {
+  deriveAccountKeyFromSeed,
+  formatMasterFingerprint,
+} from "@/crypto/account";
 import { mnemonicToSeedBytes, seedToHex } from "@/crypto/seed";
 
 const ABANDON_MNEMONIC =

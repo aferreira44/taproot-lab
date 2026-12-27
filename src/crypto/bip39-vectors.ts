@@ -17,8 +17,7 @@ export const BIP39_ENTROPY_MNEMONIC_VECTORS = [
   },
   {
     entropy: "ffffffffffffffffffffffffffffffff",
-    mnemonic:
-      "zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo wrong",
+    mnemonic: "zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo wrong",
   },
   {
     entropy: "01010101010101010101010101010101",

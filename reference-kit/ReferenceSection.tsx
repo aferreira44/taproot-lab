@@ -6,7 +6,11 @@ export type ReferenceSectionProps = {
   children?: ReactNode;
 };
 
-export function ReferenceSection({ id, title, children }: ReferenceSectionProps) {
+export function ReferenceSection({
+  id,
+  title,
+  children,
+}: ReferenceSectionProps) {
   const [highlighted, setHighlighted] = useState(false);
 
   useEffect(() => {
@@ -23,7 +27,9 @@ export function ReferenceSection({ id, title, children }: ReferenceSectionProps)
         return;
       }
       setHighlighted(true);
-      document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document
+        .getElementById(id)
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
       timer = window.setTimeout(() => setHighlighted(false), 2000);
     };
 
@@ -43,16 +49,22 @@ export function ReferenceSection({ id, title, children }: ReferenceSectionProps)
       data-testid={`reference-section-${id}`}
       className={[
         "border-border scroll-mt-24 space-y-2 border-t pt-8 first:border-t-0 first:pt-0",
-        highlighted ? "bg-muted/60 -mx-4 rounded-lg px-4 py-4 transition-colors duration-500" : "",
+        highlighted
+          ? "bg-muted/60 -mx-4 rounded-lg px-4 py-4 transition-colors duration-500"
+          : "",
       ]
         .filter(Boolean)
         .join(" ")}
     >
       <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
       {children ? (
-        <div className="text-muted-foreground space-y-2 text-sm leading-relaxed">{children}</div>
+        <div className="text-muted-foreground space-y-2 text-sm leading-relaxed">
+          {children}
+        </div>
       ) : (
-        <p className="text-muted-foreground text-sm italic">Content coming in a later ticket.</p>
+        <p className="text-muted-foreground text-sm italic">
+          Content coming in a later ticket.
+        </p>
       )}
     </section>
   );

@@ -10,7 +10,11 @@ import {
   type TraceDiagramContext,
 } from "@/lib/trace-to-flow-diagram";
 import type { CryptoTraceRow } from "crypto/trace";
-import { FlowDiagram, formatDisplayValue, isLongDisplayValue } from "reference-kit";
+import {
+  FlowDiagram,
+  formatDisplayValue,
+  isLongDisplayValue,
+} from "reference-kit";
 
 type TraceStepsProps = {
   rows: readonly CryptoTraceRow[];
@@ -26,8 +30,10 @@ function TraceField({ fieldKey, value }: { fieldKey: string; value: string }) {
 
   return (
     <div className="flex flex-wrap items-start gap-2 text-xs">
-      <span className="text-muted-foreground min-w-[4rem] font-medium">{fieldKey}</span>
-      <code className="font-mono [overflow-wrap:anywhere] min-w-0 flex-1 break-all tabular-nums">
+      <span className="text-muted-foreground min-w-[4rem] font-medium">
+        {fieldKey}
+      </span>
+      <code className="min-w-0 flex-1 font-mono [overflow-wrap:anywhere] break-all tabular-nums">
         {formatDisplayValue(value, expanded)}
       </code>
       {long ? (
@@ -81,7 +87,9 @@ function TraceStepRow({ row, index }: { row: CryptoTraceRow; index: number }) {
   return (
     <li key={`${row.title}-${index}`} className="space-y-2">
       <p className="text-xs font-semibold">{row.title}</p>
-      <p className="text-muted-foreground text-xs leading-relaxed">{row.description}</p>
+      <p className="text-muted-foreground text-xs leading-relaxed">
+        {row.description}
+      </p>
       <p className="text-xs">
         <span className="text-muted-foreground font-medium">Operation: </span>
         <code className="font-mono">{row.operation}</code>
@@ -89,8 +97,15 @@ function TraceStepRow({ row, index }: { row: CryptoTraceRow; index: number }) {
       <TraceFieldList label="Inputs" fields={row.inputs} />
       {hideOutput ? (
         <div className="flex flex-wrap items-center gap-2">
-          <p className="text-muted-foreground text-xs">Hidden — reveal to inspect the extended private key.</p>
-          <Button type="button" variant="secondary" size="sm" onClick={() => setRevealed(true)}>
+          <p className="text-muted-foreground text-xs">
+            Hidden — reveal to inspect the extended private key.
+          </p>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => setRevealed(true)}
+          >
             Reveal
           </Button>
         </div>
@@ -118,7 +133,9 @@ export function TraceSteps({
   diagramTitle = "Steps",
   diagramContext,
 }: TraceStepsProps) {
-  const diagramData = diagramId ? traceRowsToFlowDiagram(rows, diagramContext) : null;
+  const diagramData = diagramId
+    ? traceRowsToFlowDiagram(rows, diagramContext)
+    : null;
 
   return (
     <div className="space-y-4">

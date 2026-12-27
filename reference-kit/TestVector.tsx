@@ -20,7 +20,13 @@ export function TestVector({ name, input, expected }: TestVectorProps) {
   );
 }
 
-function VectorBlock({ label, values }: { label: string; values: Record<string, string> }) {
+function VectorBlock({
+  label,
+  values,
+}: {
+  label: string;
+  values: Record<string, string>;
+}) {
   return (
     <div>
       <h3 className="text-muted-foreground mb-2 text-xs font-medium tracking-wide uppercase">

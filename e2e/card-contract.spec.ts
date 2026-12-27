@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("card contract", () => {
-  test("pipeline cards show at most two primary values and start collapsed", async ({ page }) => {
+  test("pipeline cards show at most two primary values and start collapsed", async ({
+    page,
+  }) => {
     await page.goto("/");
 
     const cards = page.getByTestId(/^pipeline-card-/);

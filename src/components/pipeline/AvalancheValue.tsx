@@ -33,7 +33,7 @@ export function AvalancheValue({ chunks, className }: AvalancheValueProps) {
           <mark
             key={`${index}-${chunk.text}`}
             className={cn(
-              "bg-primary-container/80 text-inherit rounded-sm px-0.5",
+              "bg-primary-container/80 rounded-sm px-0.5 text-inherit",
               !reducedMotion && "animate-avalanche-fade",
               className,
             )}

@@ -13,7 +13,10 @@ function mergeChunk(chunks: DiffChunk[], changed: boolean, char: string): void {
 }
 
 /** Character-level diff for hex, base58, and bech32m strings. */
-export function diffCharacterValues(previous: string, next: string): DiffChunk[] {
+export function diffCharacterValues(
+  previous: string,
+  next: string,
+): DiffChunk[] {
   if (previous === next) {
     return [{ text: next, changed: false }];
   }

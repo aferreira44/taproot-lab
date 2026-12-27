@@ -46,15 +46,16 @@ export function usePipelineAvalanche({
   entropyFingerprint,
   mnemonicFingerprint,
 }: UsePipelineAvalancheOptions) {
-  const previousValuesRef = useRef<Map<string, readonly [string, string]> | null>(
-    null,
-  );
+  const previousValuesRef = useRef<Map<
+    string,
+    readonly [string, string]
+  > | null>(null);
   const previousPassphraseRef = useRef(passphrase);
   const previousEntropyRef = useRef(entropyFingerprint);
   const previousMnemonicRef = useRef(mnemonicFingerprint);
-  const [cardStates, setCardStates] = useState<Record<string, AvalancheCardState>>(
-    {},
-  );
+  const [cardStates, setCardStates] = useState<
+    Record<string, AvalancheCardState>
+  >({});
   const [announcement, setAnnouncement] = useState("");
   const [announcementRevision, setAnnouncementRevision] = useState(0);
 
@@ -63,7 +64,9 @@ export function usePipelineAvalanche({
       return;
     }
 
-    const current = new Map(cards.map((card) => [card.id, card.values] as const));
+    const current = new Map(
+      cards.map((card) => [card.id, card.values] as const),
+    );
     const previous = previousValuesRef.current;
     if (!previous) {
       previousValuesRef.current = current;
@@ -77,7 +80,9 @@ export function usePipelineAvalanche({
     const mnemonicUnchanged =
       previousMnemonicRef.current === mnemonicFingerprint;
     const passphraseOnly =
-      entropyUnchanged && mnemonicUnchanged && previousPassphraseRef.current !== passphrase;
+      entropyUnchanged &&
+      mnemonicUnchanged &&
+      previousPassphraseRef.current !== passphrase;
 
     const nextStates: Record<string, AvalancheCardState> = {};
     let changedCards = 0;

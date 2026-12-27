@@ -47,7 +47,9 @@ test.describe("diagram quality pass", () => {
     for (const cardId of CARD_TEST_IDS) {
       const card = page.getByTestId(cardId);
       await card.getByRole("button", { name: /steps & code/i }).click();
-      await expect(card.locator("[data-testid^='flow-diagram-']")).toBeVisible();
+      await expect(
+        card.locator("[data-testid^='flow-diagram-']"),
+      ).toBeVisible();
     }
 
     const results = await new AxeBuilder({ page })
@@ -70,7 +72,9 @@ test.describe("diagram quality pass", () => {
     await seedCard.getByRole("button", { name: /steps & code/i }).click();
     const seedDiagram = seedCard.getByTestId("flow-diagram-seed-steps");
 
-    const expand = seedDiagram.getByRole("button", { name: /^expand$/i }).first();
+    const expand = seedDiagram
+      .getByRole("button", { name: /^expand$/i })
+      .first();
     await expand.focus();
     await expect(expand).toBeFocused();
 

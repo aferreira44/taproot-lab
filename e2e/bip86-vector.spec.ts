@@ -3,7 +3,9 @@ import { expect, test } from "@playwright/test";
 const BIP86_ADDRESS =
   "bc1p5cyxnuxmeuwuvkwfem96lqzszd02n6xdcjrs20cac6yqjjwudpxqkedrcr";
 
-test("abandon entropy shows the BIP-86 receive address at 0/0", async ({ page }) => {
+test("abandon entropy shows the BIP-86 receive address at 0/0", async ({
+  page,
+}) => {
   await page.goto("/");
 
   await page.getByRole("button", { name: "Hex", exact: true }).click();

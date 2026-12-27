@@ -44,7 +44,8 @@ export function mnemonicToSeedWithTrace(
   const trace: CryptoTraceRow[] = [
     {
       title: "From Card 2: mnemonic",
-      description: "The Seed Card takes the mnemonic words plus the optional passphrase.",
+      description:
+        "The Seed Card takes the mnemonic words plus the optional passphrase.",
       operation: "input",
       inputs: {},
       output: {
@@ -69,7 +70,8 @@ export function mnemonicToSeedWithTrace(
     },
     {
       title: "PBKDF2-HMAC-SHA512",
-      description: "Stretch the password with HMAC-SHA512 for 2048 rounds to 64 bytes.",
+      description:
+        "Stretch the password with HMAC-SHA512 for 2048 rounds to 64 bytes.",
       operation: "PBKDF2-HMAC-SHA512",
       inputs: {
         iterations: String(PBKDF2_ROUNDS),

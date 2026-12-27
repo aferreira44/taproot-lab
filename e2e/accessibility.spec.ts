@@ -29,13 +29,17 @@ test.describe("home accessibility", () => {
     expect(results.violations).toEqual([]);
   });
 
-  test("keyboard can expand pipeline card and operate copy", async ({ page }) => {
+  test("keyboard can expand pipeline card and operate copy", async ({
+    page,
+  }) => {
     await page.goto("/");
 
     const expand = page.getByRole("button", { name: /steps & code/i }).first();
     await expand.focus();
     await page.keyboard.press("Enter");
-    await expect(page.getByTestId("pipeline-card-drawer").first()).toBeVisible();
+    await expect(
+      page.getByTestId("pipeline-card-drawer").first(),
+    ).toBeVisible();
 
     const copy = page.getByRole("button", {
       name: /copy 1\. entropy values/i,

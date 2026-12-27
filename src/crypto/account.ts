@@ -1,4 +1,7 @@
-import { deriveBip86AccountKeyWithTrace, type SerializedAccountKey } from "crypto/bip32";
+import {
+  deriveBip86AccountKeyWithTrace,
+  type SerializedAccountKey,
+} from "crypto/bip32";
 
 export {
   BIP86_ACCOUNT_PATH as ACCOUNT_DERIVATION_PATH,

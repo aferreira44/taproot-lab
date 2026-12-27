@@ -29,9 +29,7 @@ const checksumBits = abandonMnemonicChecksumVector.expected.checksumBits;
 const seedHex = abandonSeedVector.expected.seedHex;
 const masterFingerprint = abandonAccountKeyVector.expected.masterFingerprint;
 const accountXpub = abandonAccountKeyVector.expected.accountXpub;
-const accountKeyTrace = deriveBip86AccountKeyWithTrace(
-  hexToBytes(seedHex),
-);
+const accountKeyTrace = deriveBip86AccountKeyWithTrace(hexToBytes(seedHex));
 const accountXprv = accountKeyTrace.result.accountXprv;
 const addressResult = abandonAddressVector.expected;
 const tweakResult = abandonAddressTweakVector.expected;
@@ -128,9 +126,7 @@ const mnemonicTransformationDiagram: FlowDiagramData = {
     { from: "groups", to: "indices" },
     { from: "indices", to: "words" },
   ],
-  groups: [
-    { inputIds: ["entropy", "checksum"], operationId: "combined" },
-  ],
+  groups: [{ inputIds: ["entropy", "checksum"], operationId: "combined" }],
 };
 
 const mnemonicChecksumDiagram: FlowDiagramData = {

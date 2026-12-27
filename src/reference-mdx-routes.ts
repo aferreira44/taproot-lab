@@ -13,5 +13,8 @@ function routePathFromModule(modulePath: string): string {
 export const referenceMdxRoutes = Object.fromEntries(
   Object.entries(referenceModules)
     .filter(([modulePath]) => !modulePath.includes("__fixtures__"))
-    .map(([modulePath, module]) => [routePathFromModule(modulePath), module.default]),
+    .map(([modulePath, module]) => [
+      routePathFromModule(modulePath),
+      module.default,
+    ]),
 ) as Record<string, ComponentType>;
