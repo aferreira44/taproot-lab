@@ -1,9 +1,11 @@
 import {
   Callout,
+  FlowDiagram,
   GuideArticle,
   ReferenceSection,
   ReferenceSubsection,
   TestVector,
+  pipelineOverviewDiagram,
 } from "reference-kit";
 import {
   abandonAccountKeyVector,
@@ -37,14 +39,11 @@ Build pages: [bip32](/reference/build/bip32), [bech32m](/reference/build/bech32m
 
 ## Pipeline overview
 
-| Card        | In                 | Out                |
-| ----------- | ------------------ | ------------------ |
-| Entropy     | source bytes       | hex entropy        |
-| Mnemonic    | entropy            | word list          |
-| Seed        | words + passphrase | 64-byte seed       |
-| Account key | seed               | xpub + fingerprint |
-| Address     | account xpub       | `bc1p…` address    |
-| Descriptor  | xpub + fingerprint | `tr(…)` descriptor |
+<FlowDiagram
+  id="pipeline-overview"
+  title="Pipeline overview"
+  data={pipelineOverviewDiagram}
+/>
 
 <Callout title="Bits, bytes, and hex">
   A **bit** is 0 or 1. Eight bits are a **byte**. **Hex** writes each byte as

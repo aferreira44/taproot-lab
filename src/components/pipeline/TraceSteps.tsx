@@ -6,25 +6,21 @@ import { copyText } from "@/lib/copy-text";
 import { focusRingClass } from "@/lib/focus";
 import { cn } from "@/lib/utils";
 import type { CryptoTraceRow } from "crypto/trace";
+import { formatDisplayValue, isLongDisplayValue } from "reference-kit";
 
 type TraceStepsProps = {
   rows: readonly CryptoTraceRow[];
 };
 
-function displayValue(value: string, expanded: boolean): string {
-  if (expanded || value.length <= 48) return value;
-  return `${value.slice(0, 20)}…${value.slice(-20)}`;
-}
-
 function TraceField({ fieldKey, value }: { fieldKey: string; value: string }) {
   const [expanded, setExpanded] = useState(false);
-  const long = value.length > 48;
+  const long = isLongDisplayValue(value);
 
   return (
     <div className="flex flex-wrap items-start gap-2 text-xs">
       <span className="text-muted-foreground min-w-[4rem] font-medium">{fieldKey}</span>
       <code className="font-mono [overflow-wrap:anywhere] min-w-0 flex-1 break-all tabular-nums">
-        {displayValue(value, expanded)}
+        {formatDisplayValue(value, expanded)}
       </code>
       {long ? (
         <Button
