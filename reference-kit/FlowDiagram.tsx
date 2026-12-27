@@ -71,95 +71,115 @@ type LayoutSegment =
   | { type: "group"; inputIds: string[]; operationId: string }
   | { type: "fork"; fromId: string; branchIds: string[] };
 
-function buildLayoutSegments(data: FlowDiagramData): LayoutSegment[] {
-  const boxIds = new Set(data.boxes.map((b) => b.id));
-  const groupedInputs = new Set(
-    (data.groups ?? []).flatMap((g) => g.inputIds),
-  );
-  const groupedOps = new Set((data.groups ?? []).map((g) => g.operationId));
-
+function topologicalBoxOrder(data: FlowDiagramData): string[] {
+  const boxIds = data.boxes.map((b) => b.id);
+  const idSet = new Set(boxIds);
+  const indexOf = new Map(boxIds.map((id, i) => [id, i]));
+  const indegree = new Map<string, number>();
   const childrenOf = new Map<string, string[]>();
-  const parentsOf = new Map<string, string[]>();
+
+  for (const id of boxIds) indegree.set(id, 0);
+
   for (const { from, to } of data.arrows) {
-    if (!boxIds.has(from) || !boxIds.has(to)) continue;
+    if (!idSet.has(from) || !idSet.has(to)) continue;
+    indegree.set(to, (indegree.get(to) ?? 0) + 1);
     childrenOf.set(from, [...(childrenOf.get(from) ?? []), to]);
-    parentsOf.set(to, [...(parentsOf.get(to) ?? []), from]);
   }
 
-  const roots = data.boxes
-    .map((b) => b.id)
-    .filter((id) => !(parentsOf.get(id)?.length ?? 0));
+  const sortIds = (ids: string[]) =>
+    [...ids].sort((a, b) => (indexOf.get(a) ?? 0) - (indexOf.get(b) ?? 0));
 
+  const ready = sortIds(boxIds.filter((id) => (indegree.get(id) ?? 0) === 0));
+  const order: string[] = [];
+
+  while (ready.length > 0) {
+    ready.sort((a, b) => (indexOf.get(a) ?? 0) - (indexOf.get(b) ?? 0));
+    const id = ready.shift()!;
+    order.push(id);
+    for (const child of sortIds(childrenOf.get(id) ?? [])) {
+      const next = (indegree.get(child) ?? 1) - 1;
+      indegree.set(child, next);
+      if (next === 0) ready.push(child);
+    }
+  }
+
+  for (const id of boxIds) {
+    if (!order.includes(id)) order.push(id);
+  }
+
+  return order;
+}
+
+function buildLayoutSegments(data: FlowDiagramData): LayoutSegment[] {
+  const groupByOp = new Map(
+    (data.groups ?? []).map((g) => [g.operationId, g] as const),
+  );
+  const groupedInputIds = new Set(
+    (data.groups ?? []).flatMap((g) => g.inputIds),
+  );
+  const boxIndex = new Map(data.boxes.map((b, i) => [b.id, i]));
+  const childrenOf = new Map<string, string[]>();
+  const boxIdSet = new Set(data.boxes.map((b) => b.id));
+
+  for (const { from, to } of data.arrows) {
+    if (!boxIdSet.has(from) || !boxIdSet.has(to)) continue;
+    childrenOf.set(from, [...(childrenOf.get(from) ?? []), to]);
+  }
+
+  const sorted = topologicalBoxOrder(data);
   const segments: LayoutSegment[] = [];
   const placed = new Set<string>();
 
-  const emitBox = (id: string) => {
-    if (placed.has(id)) return;
+  for (const id of sorted) {
+    if (placed.has(id)) continue;
+
+    if (groupedInputIds.has(id)) continue;
+
+    const group = groupByOp.get(id);
+    if (group && group.inputIds.every((inp) => placed.has(inp))) {
+      for (const inp of group.inputIds) placed.add(inp);
+      placed.add(id);
+      segments.push({
+        type: "group",
+        inputIds: group.inputIds,
+        operationId: group.operationId,
+      });
+      continue;
+    }
+
+    const children = (childrenOf.get(id) ?? []).filter((c) => !placed.has(c));
+    const branchIds = [...new Set(children)].sort(
+      (a, b) => (boxIndex.get(a) ?? 0) - (boxIndex.get(b) ?? 0),
+    );
+
+    if (branchIds.length > 1) {
+      placed.add(id);
+      segments.push({ type: "box", id });
+      segments.push({ type: "fork", fromId: id, branchIds });
+      for (const branchId of branchIds) placed.add(branchId);
+      continue;
+    }
+
     placed.add(id);
     segments.push({ type: "box", id });
-  };
+  }
 
-  const emitGroup = (group: FlowInputGroup) => {
-    for (const inputId of group.inputIds) placed.add(inputId);
+  for (const group of data.groups ?? []) {
+    if (placed.has(group.operationId)) continue;
+    if (!group.inputIds.every((inp) => placed.has(inp))) continue;
+    for (const inp of group.inputIds) placed.add(inp);
     placed.add(group.operationId);
     segments.push({
       type: "group",
       inputIds: group.inputIds,
       operationId: group.operationId,
     });
-  };
-
-  const walk = (startId: string): void => {
-    let current: string | undefined = startId;
-    while (current !== undefined) {
-      const boxId: string = current;
-      if (placed.has(boxId)) break;
-
-      const group: FlowInputGroup | undefined = data.groups?.find(
-        (g) => g.operationId === boxId || g.inputIds.includes(boxId),
-      );
-      if (group && !placed.has(group.operationId)) {
-        emitGroup(group);
-        const opId = group.operationId;
-        const next: string[] = (childrenOf.get(opId) ?? []).filter((id) => !placed.has(id));
-        current = next.length === 1 ? next[0] : undefined;
-        continue;
-      }
-
-      if (groupedInputs.has(boxId) || groupedOps.has(boxId)) {
-        break;
-      }
-
-      const children = (childrenOf.get(boxId) ?? []).filter((id) => !placed.has(id));
-      if (children.length > 1) {
-        emitBox(boxId);
-        segments.push({ type: "fork", fromId: boxId, branchIds: children });
-        for (const branchId of children) {
-          placed.add(branchId);
-          const subChildren = (childrenOf.get(branchId) ?? []).filter(
-            (id) => !placed.has(id),
-          );
-          if (subChildren.length === 1) {
-            walk(subChildren[0]);
-          } else if (subChildren.length > 1) {
-            walk(branchId);
-          }
-        }
-        break;
-      }
-
-      emitBox(boxId);
-      current = children[0];
-    }
-  };
-
-  for (const root of roots) {
-    walk(root);
   }
 
   for (const box of data.boxes) {
     if (!placed.has(box.id)) {
-      emitBox(box.id);
+      placed.add(box.id);
+      segments.push({ type: "box", id: box.id });
     }
   }
 
@@ -360,43 +380,45 @@ export function FlowDiagram({ title, data, id }: FlowDiagramProps) {
       <p id={`${figureId}-title`} className="text-sm font-semibold">
         {title}
       </p>
-      <div className="flex max-w-full min-w-0 flex-col flex-wrap items-stretch gap-2 sm:flex-row sm:items-center">
-        {segments.map((segment, index) => {
-          const nodes: ReactNode[] = [];
+      <div className="max-w-full min-w-0 overflow-x-auto sm:overflow-x-auto">
+        <div className="flex min-w-min max-w-full flex-col items-stretch gap-2 sm:flex-row sm:flex-nowrap sm:items-center">
+          {segments.map((segment, index) => {
+            const nodes: ReactNode[] = [];
 
-          if (index > 0 && segment.type !== "fork") {
-            nodes.push(<FlowArrowGlyph key={`arrow-${index}`} label="next" />);
-          }
+            if (index > 0 && segment.type !== "fork") {
+              nodes.push(<FlowArrowGlyph key={`arrow-${index}`} label="next" />);
+            }
 
-          if (segment.type === "fork") {
-            const from = boxMap.get(segment.fromId);
-            nodes.push(
-              <FlowSegmentView
-                key={`fork-${segment.fromId}`}
-                segment={segment}
-                boxMap={boxMap}
-                forkFromLabel={from?.label}
-              />,
+            if (segment.type === "fork") {
+              const from = boxMap.get(segment.fromId);
+              nodes.push(
+                <FlowSegmentView
+                  key={`fork-${segment.fromId}`}
+                  segment={segment}
+                  boxMap={boxMap}
+                  forkFromLabel={from?.label}
+                />,
+              );
+            } else {
+              nodes.push(
+                <FlowSegmentView key={`seg-${index}`} segment={segment} boxMap={boxMap} />,
+              );
+            }
+
+            return (
+              <div
+                key={`wrap-${index}`}
+                className={
+                  segment.type === "fork"
+                    ? "w-full min-w-0 shrink-0 basis-full sm:basis-auto"
+                    : "flex min-w-0 shrink-0 flex-col gap-2 sm:flex-row sm:items-center"
+                }
+              >
+                {nodes}
+              </div>
             );
-          } else {
-            nodes.push(
-              <FlowSegmentView key={`seg-${index}`} segment={segment} boxMap={boxMap} />,
-            );
-          }
-
-          return (
-            <div
-              key={`wrap-${index}`}
-              className={
-                segment.type === "fork"
-                  ? "w-full min-w-0 basis-full"
-                  : "flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center"
-              }
-            >
-              {nodes}
-            </div>
-          );
-        })}
+          })}
+        </div>
       </div>
     </figure>
   );

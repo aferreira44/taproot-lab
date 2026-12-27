@@ -128,6 +128,30 @@ export function traceRowsToFlowDiagram(
 
     if (!isConcat && !isTemplateRow) {
       for (const [key, inputVal] of Object.entries(row.inputs)) {
+        if (key === "groupCount") {
+          const groupsId = outputBoxByRowKey.get(`${i - 1}:groups`);
+          if (groupsId) {
+            addArrow(groupsId, opId);
+            continue;
+          }
+        }
+        if (key === "combinedBitLength") {
+          const combinedId =
+            outputBoxByRowKey.get(`${i - 1}:combinedBits`) ??
+            outputBoxByRowKey.get(`${i - 1}:combinedBitLength`);
+          if (combinedId) {
+            addArrow(combinedId, opId);
+            continue;
+          }
+        }
+        if (key === "indices") {
+          const indicesId = outputBoxByRowKey.get(`${i - 1}:indices`);
+          if (indicesId) {
+            addArrow(indicesId, opId);
+            continue;
+          }
+        }
+
         let boxId = valueToBoxId.get(inputVal);
         if (
           !boxId &&

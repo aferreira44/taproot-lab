@@ -1,8 +1,6 @@
 import { expect, test } from "@playwright/test";
 
 const ABANDON_ENTROPY = "00000000000000000000000000000000";
-const ABANDON_MNEMONIC =
-  "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
 const ABANDON_SEED_HEX =
   "5eb00bbddcf069084889a8ab9155568165f5c453ccb85e70811aaed6f6da5fc19a5ac40b389cd370d086206dec8aa6c43daea6690f20ad3d8d48b2d2ce9e38e4";
 const ABANDON_ACCOUNT_XPUB =
