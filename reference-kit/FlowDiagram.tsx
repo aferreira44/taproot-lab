@@ -217,6 +217,18 @@ function FlowValueBody({ box }: { box: FlowBox }) {
   );
 }
 
+function BoxTitle({ box }: { box: FlowBox }) {
+  const className = `text-sm font-semibold ${box.href ? `text-secondary hover:underline ${focusRingClass}` : ""}`;
+  if (box.href) {
+    return (
+      <a href={box.href} className={className}>
+        {box.label}
+      </a>
+    );
+  }
+  return <p className="text-sm font-semibold">{box.label}</p>;
+}
+
 function FlowBoxCard({ box }: { box: FlowBox }) {
   const kind = kindLabel[box.kind];
   const shapeClass =
@@ -233,16 +245,10 @@ function FlowBoxCard({ box }: { box: FlowBox }) {
       <p className="text-muted-foreground mb-1 text-[10px] font-semibold tracking-wide uppercase" data-box-kind>
         {kind}
       </p>
-      {box.kind === "operation" && box.href ? (
-        <a
-          href={box.href}
-          className={`text-secondary text-sm font-semibold hover:underline ${focusRingClass}`}
-        >
-          {box.label}
-        </a>
-      ) : (
-        <p className="text-sm font-semibold">{box.label}</p>
-      )}
+      <BoxTitle box={box} />
+      {box.kind === "operation" && box.value ? (
+        <p className="text-muted-foreground mt-1 text-xs leading-relaxed">{box.value}</p>
+      ) : null}
       {box.kind !== "operation" ? <FlowValueBody box={box} /> : null}
     </div>
   );

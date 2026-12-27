@@ -100,6 +100,35 @@ describe("FlowDiagram", () => {
     );
   });
 
+  it("shows operation metadata and links source boxes when href is set", () => {
+    const data: FlowDiagramData = {
+      boxes: [
+        {
+          id: "src",
+          kind: "source",
+          label: "From Card 1: Entropy",
+          value: "128 bits",
+          href: "/reference#entropy",
+        },
+        {
+          id: "op",
+          kind: "operation",
+          label: "PBKDF2-HMAC-SHA512",
+          value: "2048 rounds",
+        },
+      ],
+      arrows: [{ from: "src", to: "op" }],
+    };
+
+    render(<FlowDiagram title="Seed" data={data} />);
+
+    expect(screen.getByRole("link", { name: /From Card 1: Entropy/i })).toHaveAttribute(
+      "href",
+      "/reference#entropy",
+    );
+    expect(screen.getByText("2048 rounds")).toBeInTheDocument();
+  });
+
   it("copies the full value from Copy", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal("navigator", {

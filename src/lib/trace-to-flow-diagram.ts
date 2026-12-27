@@ -121,7 +121,8 @@ export function traceRowsToFlowDiagram(
     boxes.push({
       id: opId,
       kind: "operation",
-      label: row.operation,
+      label: row.title,
+      value: row.operation !== row.title ? row.operation : undefined,
       href: row.learnMoreHref,
     });
 
