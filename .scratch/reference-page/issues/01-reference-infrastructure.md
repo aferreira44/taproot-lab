@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** claimed
 
 - [ ] `guide-kit/` is renamed `reference-kit/`; `<Callout>`, `<RunnableCode>` and `<TestVector>` keep working and still have no dependency on app state or app components
 - [ ] The ESLint `no-restricted-imports` rule, its fixtures and the lint test are renamed for `reference-kit`, and the rule also covers `/reference` pages; a test proves it rejects a forbidden import
