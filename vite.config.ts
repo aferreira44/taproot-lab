@@ -22,7 +22,14 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       injectRegister: false,
-      includeAssets: ["favicon.svg", "pwa-192x192.png", "pwa-512x512.png"],
+      includeAssets: [
+        "favicon.svg",
+        "apple-touch-icon.png",
+        "pwa-192x192.png",
+        "pwa-512x512.png",
+        "pwa-512x512-maskable.png",
+        "og-image.png",
+      ],
       manifest: {
         name: "Taproot & Descriptors Lab",
         short_name: "Taproot Lab",
@@ -44,7 +51,7 @@ export default defineConfig({
             type: "image/png",
           },
           {
-            src: "pwa-512x512.png",
+            src: "pwa-512x512-maskable.png",
             sizes: "512x512",
             type: "image/png",
             purpose: "maskable",
