@@ -6,7 +6,7 @@
 
 **Status:** resolved
 
-- [ ] MDX pages render as routes
-- [ ] `guide-kit` provides `<Callout>`, `<RunnableCode>` and `<TestVector>`, with no dependency on app state or app components
-- [ ] An ESLint `no-restricted-imports` rule fails when a Guide imports from anywhere other than `guide-kit` and the shared crypto code
-- [ ] A demo Guide page exercises each component, and a test proves the lint rule rejects a forbidden import
+- [x] MDX pages render as routes
+- [x] `guide-kit` provides `<Callout>`, `<RunnableCode>` and `<TestVector>`, with no dependency on app state or app components
+- [x] An ESLint `no-restricted-imports` rule fails when a Guide imports from anywhere other than `guide-kit` and the shared crypto code
+- [x] A demo Guide page exercises each component, and a test proves the lint rule rejects a forbidden import

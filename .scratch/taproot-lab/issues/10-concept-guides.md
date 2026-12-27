@@ -6,7 +6,7 @@
 
 **Status:** resolved
 
-- [ ] `/guide/taproot` explains Schnorr, Key-path vs Script-path, MAST and parity
-- [ ] `/guide/descriptors` explains why a bare xpub fails, descriptor syntax, the checksum and watch-only use; it mentions the `'` and `<0;1>` variants
-- [ ] Both are concise but complete, and use only `guide-kit` components
-- [ ] The Cards' `Why` links resolve to the right Guide
+- [x] `/guide/taproot` explains Schnorr, Key-path vs Script-path, MAST and parity
+- [x] `/guide/descriptors` explains why a bare xpub fails, descriptor syntax, the checksum and watch-only use; it mentions the `'` and `<0;1>` variants
+- [x] Both are concise but complete, and use only `guide-kit` components
+- [x] The Cards' `Why` links resolve to the right Guide

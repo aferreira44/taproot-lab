@@ -26,7 +26,9 @@ type PipelineCardProps = {
   title: string;
   badge: string;
   whyHref: string;
-  primaryValues: readonly [PipelinePrimaryValue] | readonly [PipelinePrimaryValue, PipelinePrimaryValue];
+  primaryValues:
+    | readonly [PipelinePrimaryValue]
+    | readonly [PipelinePrimaryValue, PipelinePrimaryValue];
   stepsContent: ReactNode;
   codeSource: string;
   valueHighlights?: PrimaryHighlights;
@@ -58,7 +60,7 @@ export function PipelineCard({
   return (
     <article
       data-testid={`pipeline-card-${cardId}`}
-      className="border-border bg-card flex min-w-0 max-w-full flex-col gap-3 overflow-hidden rounded-lg border p-4"
+      className="border-border bg-card flex max-w-full min-w-0 flex-col gap-3 overflow-hidden rounded-lg border p-4"
     >
       <header className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -104,7 +106,10 @@ export function PipelineCard({
           >
             <span className="truncate text-xs">Steps &amp; code</span>
             <ChevronDown
-              className={cn("size-4 shrink-0 transition-transform", expanded && "rotate-180")}
+              className={cn(
+                "size-4 shrink-0 transition-transform",
+                expanded && "rotate-180",
+              )}
               aria-hidden
             />
           </Button>
@@ -112,7 +117,10 @@ export function PipelineCard({
       </header>
 
       {skipped ? (
-        <p className="text-secondary text-xs font-medium" data-testid="card-avalanche-skipped">
+        <p
+          className="text-secondary text-xs font-medium"
+          data-testid="card-avalanche-skipped"
+        >
           Unchanged — passphrase does not affect this card.
         </p>
       ) : null}
@@ -127,7 +135,7 @@ export function PipelineCard({
             <span className="text-muted-foreground mb-1 block text-xs font-medium">
               {pv.label}
             </span>
-            <p className="font-mono text-sm leading-relaxed break-all [overflow-wrap:anywhere] tabular-nums">
+            <p className="font-mono text-sm leading-relaxed [overflow-wrap:anywhere] break-all tabular-nums">
               {valueHighlights?.[index] ? (
                 <AvalancheValue chunks={valueHighlights[index]} />
               ) : (
@@ -146,7 +154,7 @@ export function PipelineCard({
         >
           <div
             role="tablist"
-            aria-label={`${title} details`}
+            aria-label={`${title} steps and code`}
             className="border-border bg-muted/40 inline-flex max-w-full flex-wrap gap-1 self-start rounded-md border p-1"
           >
             <button
@@ -203,7 +211,7 @@ export function PipelineCard({
               aria-labelledby={codeTabId}
               className="bg-muted/60 border-border max-w-full min-w-0 overflow-x-auto rounded-md border p-3"
             >
-              <pre className="font-mono text-xs leading-relaxed whitespace-pre-wrap break-words">
+              <pre className="font-mono text-xs leading-relaxed break-words whitespace-pre-wrap">
                 <code>{codeSource}</code>
               </pre>
               <BuildGuideLinks links={buildLinks} />

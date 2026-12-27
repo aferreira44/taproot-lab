@@ -1,5 +1,6 @@
 import { Callout, GuideArticle, RunnableCode, TestVector } from "guide-kit";
 import { bytesToHex, hexToBytes, tapTweakHash } from "crypto";
+import { taprootTweakBuildCodeSource } from "./code-sources";
 
 export const abandonReceiveTweak = {
   name: "BIP-86 abandon receive TapTweak",
@@ -30,8 +31,9 @@ no Merkle root, the message is just **P**. The scalar multiplies the generator a
 produce the x-only output key fed to bech32m.
 
 <Callout title="Even-Y internal key">
-  Before tweaking, the signer normalizes the derived private key so the internal pubkey has even
-  y. That x-only **P** is what you see in the Address card Steps tab.
+  Before tweaking, the signer normalizes the derived private key so the internal
+  pubkey has even y. That x-only **P** is what you see in the Address card Steps
+  tab.
 </Callout>
 
 <TestVector
@@ -41,13 +43,8 @@ produce the x-only output key fed to bech32m.
 />
 
 <RunnableCode
-  title="Compute TapTweak for the abandon receive internal key"
-  source={`import { tapTweakHash, hexToBytes } from "crypto";
-
-const internalXOnly = hexToBytes(
-  "cc8a4bc64d897bddc5fbc2f670f7a8ba0b386779106cf1223c6fc5d7cd6fc115",
-);
-tapTweakHash(internalXOnly);`}
+  title="taproot-tweak.ts (production module)"
+  source={taprootTweakBuildCodeSource}
   run={() =>
     bytesToHex(tapTweakHash(hexToBytes(abandonReceiveTweak.input.internalKey)))
   }

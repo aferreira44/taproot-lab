@@ -77,6 +77,7 @@ export function HomePage() {
     hexInput,
     setHexInput,
     hexShowError,
+    hexErrorMessage,
     hexStatusLabel,
     diceInput,
     handleDiceInputChange,
@@ -207,6 +208,7 @@ export function HomePage() {
         hexInput={hexInput}
         onHexInputChange={setHexInput}
         hexShowError={hexShowError}
+        hexErrorMessage={hexErrorMessage}
         hexStatusLabel={hexStatusLabel}
         diceInput={diceInput}
         onDiceInputChange={handleDiceInputChange}

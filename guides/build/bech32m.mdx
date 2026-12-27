@@ -1,17 +1,16 @@
 import { Callout, GuideArticle, RunnableCode, TestVector } from "guide-kit";
 import { encodeSegwitAddress, encodeTaprootAddress, hexToBytes } from "crypto";
+import { bech32mBuildCodeSource } from "./code-sources";
 
 export const bip350TaprootAddress = {
   name: "BIP-350 bech32m P2TR",
   input: {
     hrp: "bc",
     witnessVersion: "1",
-    program:
-      "a60869f0dbcf1dc659c9cecbaf8050135ea9e8cdc487053f1dc6880949dc684c",
+    program: "a60869f0dbcf1dc659c9cecbaf8050135ea9e8cdc487053f1dc6880949dc684c",
   },
   expected: {
-    address:
-      "bc1p5cyxnuxmeuwuvkwfem96lqzszd02n6xdcjrs20cac6yqjjwudpxqkedrcr",
+    address: "bc1p5cyxnuxmeuwuvkwfem96lqzszd02n6xdcjrs20cac6yqjjwudpxqkedrcr",
   },
 };
 
@@ -26,8 +25,8 @@ Taproot addresses use **bech32m** (BIP-350), not classic bech32. The human-reada
 SegWit v1 carries a 32-byte x-only pubkey as the witness program. The encoder converts 8-bit bytes into 5-bit groups, prepends the witness version, runs the BIP-173 **polymod** checksum with the bech32m constant `0x2bc830a3`, and maps each quintet through the bech32 charset.
 
 <Callout title="Production code">
-  The snippet below imports from **crypto**, the shared package the Pipeline and this page both
-  use. There is no teaching-only copy.
+  The snippet below imports from **crypto**, the shared package the Pipeline and
+  this page both use. There is no teaching-only copy.
 </Callout>
 
 <TestVector
@@ -37,25 +36,17 @@ SegWit v1 carries a 32-byte x-only pubkey as the witness program. The encoder co
 />
 
 <RunnableCode
-  title="Encode the BIP-350 example"
-  source={`import { encodeSegwitAddress, hexToBytes } from "crypto";
-
-const program = hexToBytes(
-  "a60869f0dbcf1dc659c9cecbaf8050135ea9e8cdc487053f1dc6880949dc684c",
-);
-encodeSegwitAddress("bc", 1, program);`}
+  title="bech32m.ts (production module)"
+  source={bech32mBuildCodeSource}
   run={() =>
-    encodeSegwitAddress(
-      "bc",
-      1,
-      hexToBytes(bip350TaprootAddress.input.program),
-    )
+    encodeSegwitAddress("bc", 1, hexToBytes(bip350TaprootAddress.input.program))
   }
 />
 
 <RunnableCode
   title="Shortcut: encodeTaprootAddress"
-  source={`import { encodeTaprootAddress } from "crypto";
+  source={`// From bech32m.ts — convenience wrapper used by the Address card.
+import { encodeTaprootAddress } from "crypto";
 
 encodeTaprootAddress(outputXOnly);`}
   run={() =>
