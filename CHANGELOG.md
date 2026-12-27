@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- Split CI into `quality` (lint, format, typecheck, unit, build, build-output tests) and `qa` (E2E, axe, Lighthouse against the downloaded production artifact) jobs.
+- CI route registry (`src/ci-routes.ts`) drives smoke tests and axe audits on every public route in light and dark color schemes, including Lighthouse accessibility/best-practices assertions at 1.0.
+- `RunnableCode` scrollable code blocks are keyboard focusable and its Run button has a visible focus ring.
+
 ## [0.1.0] - 2026-12-27
 
 Initial public release.

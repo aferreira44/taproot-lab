@@ -7,3 +7,5 @@ test-results
 .vercel
 .scratch
 docs/design
+
+.lighthouseci

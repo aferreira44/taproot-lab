@@ -32,13 +32,16 @@ export function RunnableCode({ title, source, run }: RunnableCodeProps) {
       <h2 id={`${outputId}-title`} className="text-base font-semibold">
         {title}
       </h2>
-      <pre className="bg-muted text-foreground overflow-x-auto rounded-md p-3 font-mono text-xs leading-relaxed">
+      <pre
+        tabIndex={0}
+        className="bg-muted text-foreground overflow-x-auto rounded-md p-3 font-mono text-xs leading-relaxed"
+      >
         <code>{source.trim()}</code>
       </pre>
       <button
         type="button"
         onClick={handleRun}
-        className="bg-primary text-primary-foreground rounded-md px-3 py-1.5 text-sm font-medium"
+        className="bg-primary text-primary-foreground focus-visible:ring-ring rounded-md px-3 py-1.5 text-sm font-medium focus-visible:ring-2 focus-visible:outline-none"
       >
         Run
       </button>
