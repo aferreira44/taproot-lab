@@ -25,4 +25,8 @@ describe("smoke", () => {
       routes.guideDescriptors,
     );
   });
+
+  it("registers the reference route constant", () => {
+    expect(routes.reference).toBe("/reference");
+  });
 });

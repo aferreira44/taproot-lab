@@ -3,7 +3,11 @@
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
     "target": "ES2022",
     "useDefineForClassFields": true,
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
     "module": "ESNext",
     "skipLibCheck": true,
     "moduleResolution": "bundler",
@@ -20,12 +24,28 @@
     "noUncheckedSideEffectImports": true,
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"],
-      "crypto": ["./crypto/index.ts"],
-      "crypto/*": ["./crypto/*"],
-      "guide-kit": ["./guide-kit/index.ts"],
-      "guide-kit/*": ["./guide-kit/*"]
+      "@/*": [
+        "./src/*"
+      ],
+      "crypto": [
+        "./crypto/index.ts"
+      ],
+      "crypto/*": [
+        "./crypto/*"
+      ],
+      "reference-kit": [
+        "./reference-kit/index.ts"
+      ],
+      "reference-kit/*": [
+        "./reference-kit/*"
+      ]
     }
   },
-  "include": ["src", "guide-kit", "crypto", "guides"]
+  "include": [
+    "src",
+    "reference-kit",
+    "crypto",
+    "guides",
+    "reference"
+  ]
 }

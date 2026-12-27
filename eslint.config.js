@@ -6,17 +6,18 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
-const guideImportRestriction = [
+const portableMdxImportRestriction = [
   "error",
   {
     patterns: [
       {
-        regex: String.raw`^(?!guide-kit(?:$|/)|crypto(?:$|/)).+`,
-        message: "Guides may only import from guide-kit and crypto (ADR-0003).",
+        regex: String.raw`^(?!reference-kit(?:$|/)|crypto(?:$|/)).+`,
+        message:
+          "Guides and Reference pages may only import from reference-kit and crypto (ADR-0003).",
       },
       {
         regex: String.raw`\.\./`,
-        message: "Parent-segment imports are not allowed in guides.",
+        message: "Parent-segment imports are not allowed in portable MDX.",
       },
     ],
   },
@@ -31,6 +32,7 @@ export default tseslint.config(
       "playwright-report",
       "test-results",
       "guides/__fixtures__/**",
+      "reference/__fixtures__/**",
       "src/test/fixtures/**",
     ],
   },
@@ -59,10 +61,10 @@ export default tseslint.config(
   },
   {
     ...mdx.flat,
-    files: ["guides/**/*.mdx"],
+    files: ["guides/**/*.mdx", "reference/**/*.mdx"],
     rules: {
       ...mdx.flat.rules,
-      "no-restricted-imports": guideImportRestriction,
+      "no-restricted-imports": portableMdxImportRestriction,
     },
   },
 );

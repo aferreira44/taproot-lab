@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import DemoGuide from "../guides/demo.mdx";
 
 describe("demo guide MDX", () => {
-  it("renders guide-kit components and RunnableCode output", () => {
+  it("renders reference-kit components and RunnableCode output", () => {
     render(<DemoGuide />);
 
     expect(
