@@ -190,13 +190,10 @@ export function HomePage() {
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
-      <header className="space-y-1">
+      <header>
         <h1 className="text-2xl font-semibold tracking-tight">
           Taproot &amp; descriptors lab
         </h1>
-        <p className="text-muted-foreground text-sm">
-          How raw entropy becomes a Taproot address and watch-only descriptor.
-        </p>
       </header>
 
       <EntropyControls

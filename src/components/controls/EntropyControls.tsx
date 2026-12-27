@@ -123,15 +123,17 @@ export function EntropyControls({
           </div>
         </div>
 
-        <Button
-          type="button"
-          size="sm"
-          className="w-full gap-2 sm:w-auto"
-          onClick={onRegenerate}
-        >
-          <RefreshCw className="size-4" aria-hidden />
-          Regenerate
-        </Button>
+        {source !== "hex" ? (
+          <Button
+            type="button"
+            size="sm"
+            className="w-full gap-2 sm:w-auto"
+            onClick={onRegenerate}
+          >
+            <RefreshCw className="size-4" aria-hidden />
+            Regenerate
+          </Button>
+        ) : null}
       </div>
 
       {source === "hex" ? (
