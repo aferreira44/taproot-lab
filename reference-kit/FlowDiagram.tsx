@@ -343,7 +343,6 @@ export function FlowDiagram({ title, data, id }: FlowDiagramProps) {
 
   return (
     <figure
-      id={figureId}
       data-testid={id ? `flow-diagram-${id}` : "flow-diagram"}
       className="border-border bg-card max-w-full min-w-0 space-y-3 overflow-x-clip rounded-lg border p-4"
       aria-labelledby={`${figureId}-title`}

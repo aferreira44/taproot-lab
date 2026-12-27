@@ -25,14 +25,14 @@ import { abandonReferenceDiagrams } from "crypto/reference-section-diagrams";
 
 # Reference
 
-Step-by-step explanation of the Taproot lab pipeline. Every value below comes from public test vectors — **never use them for real funds.**
+Card-by-card explanation of the Taproot lab Pipeline. Every value below comes from public test vectors — **never use them for real funds.**
 
 ## On this page
 
 - [Entropy](#entropy)
 - [Mnemonic](#mnemonic)
 - [Seed](#seed)
-- [Account key](#account-key)
+- [Account Key](#account-key)
 - [Address](#address)
 - [Descriptor](#descriptor)
 
@@ -77,8 +77,9 @@ Your chosen source produces raw bytes: **Random** (browser CSPRNG), **Hex** (you
   data={abandonReferenceDiagrams.entropy}
 />
 
-1. Collect 16 or 32 bytes from the chosen source.
-2. Show those bytes as hex and as a binary bit string.
+1. Collect 16 or 32 entropy bytes from the chosen source.
+2. Show the **Entropy bytes as hex**.
+3. Show the **same bits in binary**.
 
 ### Comes out
 
@@ -118,7 +119,7 @@ and **99** rolls ~256 bits. **99** is the common convention before SHA-256 mixes
 
 On the lab, **Flip 1 bit** changes a single entropy bit. Cards 1–6 all highlight because every later
 value is derived from those bits. A one-bit change in a good source should avalanche through the
-whole pipeline.
+whole Pipeline.
 
 </ReferenceSubsection>
 
@@ -128,12 +129,12 @@ whole pipeline.
 
 ### What it is
 
-A mnemonic is a ordered list of words from the BIP-39 English list (2048 words). The same entropy
-always maps to the same phrase.
+The **Mnemonic** is an ordered list of words from the BIP-39 English list (2048 words). The same
+Entropy always maps to the same phrase.
 
 ### Goes in
 
-Card 1's entropy bytes.
+Card 1's Entropy bytes.
 
 ### Transformation
 
@@ -143,12 +144,15 @@ Card 1's entropy bytes.
   data={abandonReferenceDiagrams.mnemonic}
 />
 
-SHA-256(entropy) supplies checksum bits; entropy and checksum are split into 11-bit groups; each
-group picks a word by index.
+1. **SHA-256** the Entropy to produce **checksum bits**.
+2. Join the Entropy and checksum bits (**Entropy + checksum**).
+3. Split the bitstring into **11-bit groups**.
+4. Map each group to a **wordlist index** (0–2047).
+5. Look up each index to form the **Mnemonic** words.
 
 ### Comes out
 
-Card 3 (Seed) receives the space-separated words plus an optional passphrase.
+Card 3 (Seed) receives the space-separated words plus an optional Passphrase.
 
 <TestVector
   name={abandonMnemonicChecksumVector.name}
@@ -170,7 +174,7 @@ Card 3 (Seed) receives the space-separated words plus an optional passphrase.
   data={abandonReferenceDiagrams.mnemonicChecksum}
 />
 
-Append the first ENT/32 bits of SHA-256(entropy) to the entropy bits before grouping.
+Append the first ENT/32 bits of SHA-256(Entropy) to the Entropy bits before grouping.
 
 </ReferenceSubsection>
 
@@ -192,11 +196,12 @@ Each 11-bit value is an index 0–2047 into the English wordlist shipped with BI
 
 ### What it is
 
-The Seed is 64 bytes derived from the mnemonic and optional passphrase. BIP-39 stretches them with PBKDF2 so guessing a passphrase is expensive.
+The **Seed** is 64 bytes derived from the Mnemonic and optional Passphrase. BIP-39 stretches them
+with PBKDF2 so guessing a Passphrase is expensive.
 
 ### Goes in
 
-Card 2's word list plus the optional passphrase.
+Card 2's Mnemonic words plus the optional Passphrase.
 
 ### Transformation
 
@@ -206,13 +211,12 @@ Card 2's word list plus the optional passphrase.
   data={abandonReferenceDiagrams.seed}
 />
 
-1. Normalize the mnemonic and passphrase to NFKD.
-2. Use salt `"mnemonic"` plus the passphrase.
-3. Run PBKDF2-HMAC-SHA512 for 2048 rounds to 64 bytes.
+1. Combine the Mnemonic and Passphrase as **password and salt (NFKD)** — salt `"mnemonic"` plus the Passphrase.
+2. Run **PBKDF2-HMAC-SHA512** for 2048 rounds to 64 bytes.
 
 ### Comes out
 
-Card 4 (Account key) consumes this 64-byte seed.
+Card 4 (Account Key) consumes this 64-byte Seed.
 
 <TestVector
   name={abandonSeedVector.name}
@@ -222,12 +226,12 @@ Card 4 (Account key) consumes this 64-byte seed.
 
 <ReferenceSubsection id="seed-passphrase" title="Passphrase">
 
-Any UTF-8 passphrase is valid — including empty. A wrong passphrase is not an error; it produces a different wallet.
+Any UTF-8 Passphrase is valid — including empty. A wrong Passphrase is not an error; it produces a different wallet.
 
 ### Try it
 
-Type a passphrase on the lab. Cards 3–6 change; Entropy and Mnemonic stay the same, because the
-passphrase is mixed in only when the Seed is stretched.
+Type a Passphrase on the lab. Cards 3–6 change; Entropy and Mnemonic stay the same, because the
+Passphrase is mixed in only when the Seed is stretched.
 
 <TestVector
   name={abandonSeedTrezorVector.name}
@@ -239,27 +243,28 @@ passphrase is mixed in only when the Seed is stretched.
 
 </ReferenceSection>
 
-<ReferenceSection id="account-key" title="Account key">
+<ReferenceSection id="account-key" title="Account Key">
 
 ### What it is
 
-The account extended public key (`xpub`) at `m/86'/0'/0'` is what the Address and Descriptor cards derive from. This lab uses **BIP-86** (Taproot key-path only) on Bitcoin mainnet.
+The **Account Key** — the extended public key (`xpub`) at `m/86'/0'/0'` — is what the Address and
+Descriptor Cards derive from. This lab uses **BIP-86** (Taproot key-path only) on Bitcoin mainnet.
 
 ### Goes in
 
-Card 3's 64-byte seed.
+Card 3's 64-byte Seed.
 
 ### Transformation
 
 <FlowDiagram
   id="account-key-transformation"
-  title="Account key transformation"
+  title="Account Key transformation"
   data={abandonReferenceDiagrams.accountKey}
 />
 
-1. HMAC-SHA512(`"Bitcoin seed"`, seed) yields the master key and chain code.
-2. Derive three hardened children: `86'`, `0'`, `0'`.
-3. Serialize the account xpub (and xprv behind Reveal).
+1. **HMAC-SHA512** with `"Bitcoin seed"` yields the master key, chain code, and **master fingerprint**.
+2. **CKDpriv** three hardened children: `86'`, then `0'`, then `0'`.
+3. Serialize the **account xpub** and **account xprv** (xprv behind Reveal).
 
 ### Comes out
 
@@ -313,12 +318,12 @@ The full byte-level walkthrough lives on the [BIP-32 build page](/reference/buil
 
 ### What it is
 
-A Taproot address (`bc1p…`) encodes the **output key** that actually appears on-chain. The lab
-shows the BIP-86 receive address at `m/86'/0'/0'/0/0`.
+A Taproot **Address** (`bc1p…`) encodes the **Output Key** that actually appears on-chain. The lab
+shows the BIP-86 receive Address at `m/86'/0'/0'/0/0`.
 
 ### Goes in
 
-Card 4's account **xpub**. Child derivation at `0/0` is public, so this Card needs no private key.
+Card 4's Account Key **xpub**. Child derivation at `0/0` is public, so this Card needs no private key.
 
 ### Transformation
 
@@ -328,15 +333,15 @@ Card 4's account **xpub**. Child derivation at `0/0` is public, so this Card nee
   data={abandonReferenceDiagrams.address}
 />
 
-1. Derive receive chain `0`, then address index `0`, from the account xpub.
-2. Take the compressed public key, then the x-only **internal key** `P`.
-3. Compute `t = TapTweak(P)` and `Q = P + t·G`.
-4. Lock with `OP_1 <Q>` and encode `Q` as bech32m.
+1. **CKDpub** at receive chain `0`, then at address index `0`, from the account xpub.
+2. Lift the child to the x-only **internal key** `P` (even-Y).
+3. **TapTweak** → **Output Key** `Q = P + t·G`.
+4. Build `OP_1 <Q>` and **bech32m**-encode to the **Address**.
 
 ### Comes out
 
-The `bc1p…` address and the 32-byte output key. Card 6 does **not** consume the address; it uses
-the account xpub and fingerprint.
+The `bc1p…` Address and the 32-byte **Output Key**. Card 6 does **not** consume the Address; it uses
+the Account Key xpub and fingerprint.
 
 <TestVector
   name={abandonAddressVector.name}
@@ -348,7 +353,7 @@ the account xpub and fingerprint.
 
 BIP-32 **CKDpub** derives a non-hardened child from a parent public key and chain code. From the
 account xpub the lab takes index `0` (receive chain) and then index `0` (first address). Hardened
-steps already happened on Card 4, so this walk needs only public data.
+path levels already happened on Card 4, so this walk needs only public data.
 
 </ReferenceSubsection>
 
@@ -364,7 +369,7 @@ point, without sending a separate parity bit.
 
 <ReferenceSubsection id="address-tweak" title="Taproot tweak">
 
-Every Taproot output can be spent by **key-path** (one Schnorr signature with the tweaked key) or
+Every Taproot output can be spent by **key-path** (one Schnorr signature with the Output Key) or
 by **script-path** (reveal one leaf of a script tree). **MAST** hashes those scripts into a Merkle
 root that tweaks `P` into `Q`. BIP-86 commits to **no script tree**, so
 `t = TapTweak(P)` and `Q = P + t·G`. This lab never builds a script-path spend.
@@ -406,13 +411,13 @@ The [bech32m build page](/reference/build/bech32m) runs the same encoder.
 
 ### What it is
 
-An output descriptor is one importable string that tells a wallet **which script type**, **which
-keys**, and **which derivation path** to use. This lab builds the BIP-86 receive descriptor
+A **Descriptor** is one importable string that tells a wallet **which script type**, **which
+keys**, and **which derivation path** to use. This lab builds the BIP-86 receive Descriptor
 `tr([fp/86h/0h/0h]xpub…/0/*)#checksum`.
 
 ### Goes in
 
-Card 4's master fingerprint and account xpub. The Descriptor does not use the Address.
+Card 4's master fingerprint and Account Key xpub. The Descriptor does not use the Address.
 
 ### Transformation
 
@@ -422,13 +427,13 @@ Card 4's master fingerprint and account xpub. The Descriptor does not use the Ad
   data={abandonReferenceDiagrams.descriptor}
 />
 
-1. Write the key origin `[fp/86h/0h/0h]`.
-2. Place the account xpub inside `tr(…/0/*)`.
-3. Compute the eight-character BIP-380 checksum and append `#checksum`.
+1. Form the **key origin** `[fp/86h/0h/0h]` from the master fingerprint and hardened path.
+2. Place the account xpub inside **`tr(…/0/*)`** with that origin.
+3. Compute the **BIP-380 checksum** and append `#checksum` to the **Descriptor** body.
 
 ### Comes out
 
-The full descriptor a watch-only wallet can import.
+The full Descriptor a watch-only wallet can import.
 
 <TestVector
   name={abandonDescriptorVector.name}
@@ -464,7 +469,7 @@ The [descriptor-checksum build page](/reference/build/descriptor-checksum) runs 
 
 <ReferenceSubsection id="descriptor-watch-only" title="Watch-only use">
 
-A Taproot descriptor contains public keys and derivation metadata only. A watch-only wallet can
+A Taproot Descriptor contains public keys and derivation metadata only. A watch-only wallet can
 monitor balances and build unsigned transactions without holding private keys.
 
 </ReferenceSubsection>

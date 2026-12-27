@@ -24,8 +24,8 @@ export const bip32MasterVector = {
 
 # Build: bip32
 
-BIP-32 turns a seed into a tree of keys. This page runs the same hand-written module the Account
-key and Address cards use: master key, hardened and public child derivation, fingerprint, and
+BIP-32 turns a Seed into a tree of keys. This page runs the same hand-written module the Account
+Key and Address Cards use: master key, hardened and public child derivation, fingerprint, and
 Base58Check serialization.
 
 ## Master key, children, fingerprint, serialization
@@ -58,7 +58,7 @@ serialized with Base58Check as `xprv` or `xpub`.
 />
 
 <RunnableCode
-  title="Trace: BIP-86 account key"
+  title="Trace: BIP-86 Account Key"
   source={`import { deriveBip86AccountKeyWithTrace } from "crypto";
 
 deriveBip86AccountKeyWithTrace(seed);`}
