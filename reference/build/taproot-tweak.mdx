@@ -26,8 +26,8 @@ export const abandonReceiveTweak = {
 
 # Build: taproot-tweak
 
-BIP-341 tweaks the internal x-only key **P** into the output key **Q** that actually appears in the
-address. For BIP-86 key-path-only wallets the script tree is empty, so the tweak is
+BIP-341 tweaks the internal x-only key **P** into the **Output Key** **Q** that actually appears in
+the Address. For BIP-86 key-path-only wallets the script tree is empty, so the tweak is
 `H_TapTweak(P)` — a tagged SHA-256 over the 32-byte internal key alone — and
 `Q = P + H_TapTweak(P) · G` on secp256k1.
 
@@ -35,11 +35,11 @@ address. For BIP-86 key-path-only wallets the script tree is empty, so the tweak
 
 **TapTweak** follows BIP-340 tagged hashes: `SHA-256(SHA-256(tag) ‖ SHA-256(tag) ‖ message)`. With
 no Merkle root, the message is just **P**. The scalar multiplies the generator and adds to **P** to
-produce the x-only output key fed to bech32m.
+produce the x-only Output Key fed to bech32m.
 
 <Callout title="Even-Y internal key">
-  The Address card derives a compressed public key, drops the prefix, and lifts
-  **P** to even y. That x-only key is what you see in the Address card Steps
+  The Address Card derives a compressed public key, drops the prefix, and lifts
+  **P** to even y. That x-only key is what you see in the Address Card Steps
   tab. The tweak then computes `Q = P + t·G` from public data only.
 </Callout>
 
