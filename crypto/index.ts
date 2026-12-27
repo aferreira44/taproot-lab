@@ -26,3 +26,12 @@ export {
   taprootTweakBuildCodeSource,
 } from "./build-guide-sources";
 export { referenceAnchorVector } from "./reference-anchor-vector";
+export { bytesToBitString, checksumBitCount } from "./bits";
+export {
+  entropyToMnemonicWithTrace,
+  mnemonicCoreFromEntropy,
+  mnemonicToEntropyBytes,
+  mnemonicWordGroups,
+} from "./bip39";
+export { entropyDisplayWithTrace } from "./entropy-trace";
+export type { CryptoTraceRow, CryptoTraceResult } from "./trace";

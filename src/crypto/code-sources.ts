@@ -1,15 +1,35 @@
 import accountModuleSource from "@/crypto/account.ts?raw";
-import entropyModuleSource from "@/crypto/entropy.ts?raw";
-import mnemonicModuleSource from "@/crypto/mnemonic.ts?raw";
 import seedModuleSource from "@/crypto/seed.ts?raw";
 import taprootAddressModuleSource from "@/crypto/taproot-address.ts?raw";
 import bech32mModuleSource from "../../crypto/bech32m.ts?raw";
+import bitsModuleSource from "../../crypto/bits.ts?raw";
+import bip39ModuleSource from "../../crypto/bip39.ts?raw";
+import bytesModuleSource from "../../crypto/bytes.ts?raw";
 import descriptorChecksumModuleSource from "../../crypto/descriptor-checksum.ts?raw";
+import entropyTraceModuleSource from "../../crypto/entropy-trace.ts?raw";
 import taprootTweakModuleSource from "../../crypto/taproot-tweak.ts?raw";
 import descriptorBip86ModuleSource from "@/crypto/descriptor-bip86.ts?raw";
 
-export const entropyCodeSource = entropyModuleSource;
-export const mnemonicCodeSource = mnemonicModuleSource;
+import { collapseComposingSource } from "@/lib/collapse-composing-source";
+
+export const entropyCodeSource = [
+  "// bytes.ts",
+  bytesModuleSource,
+  "// bits.ts",
+  bitsModuleSource,
+  "// entropy-trace.ts",
+  collapseComposingSource(entropyTraceModuleSource),
+].join("\n\n");
+
+export const mnemonicCodeSource = [
+  "// bits.ts",
+  bitsModuleSource,
+  "// bytes.ts",
+  bytesModuleSource,
+  "// bip39.ts",
+  collapseComposingSource(bip39ModuleSource),
+].join("\n\n");
+
 export const seedCodeSource = seedModuleSource;
 export const accountCodeSource = accountModuleSource;
 export const descriptorChecksumCodeSource = [

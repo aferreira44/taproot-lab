@@ -13,6 +13,7 @@ import {
   descriptorBuildLinks,
 } from "@/components/pipeline/DescriptorSteps";
 import { PipelineCard } from "@/components/pipeline/PipelineCard";
+import { TraceSteps } from "@/components/pipeline/TraceSteps";
 import { PipelineConnector } from "@/components/pipeline/PipelineConnector";
 import { deriveAccountKeyFromSeed } from "@/crypto/account";
 import { deriveTaprootReceiveAddress } from "@/crypto/taproot-address";
@@ -30,17 +31,13 @@ import {
   seedToHex,
   seedUsesPassphrase,
 } from "@/crypto/seed";
-import {
-  entropyBitCount,
-  entropyToHex,
-  formatChecksumBits,
-} from "@/crypto/entropy";
+import { entropyBitCount, entropyToHex } from "@/crypto/entropy";
 import {
   entropyToMnemonicPhrase,
-  formatElevenBitGroups,
-  mnemonicElevenBitGroups,
+  entropyToMnemonicWithTrace,
   mnemonicWordCount,
 } from "@/crypto/mnemonic";
+import { entropyDisplayWithTrace } from "crypto/entropy-trace";
 import {
   usePipelineAvalanche,
   type AvalancheCardConfig,
@@ -96,10 +93,14 @@ export function HomePage() {
     : bitLength === 128
       ? 12
       : 24;
-  const checksumLabel = entropy ? formatChecksumBits(entropy) : "";
-  const elevenBitLabel = entropy
-    ? formatElevenBitGroups(mnemonicElevenBitGroups(entropy))
-    : "";
+  const entropyTrace = useMemo(
+    () => (entropy ? entropyDisplayWithTrace(entropy) : null),
+    [entropy],
+  );
+  const mnemonicTrace = useMemo(
+    () => (entropy ? entropyToMnemonicWithTrace(entropy) : null),
+    [entropy],
+  );
 
   const seed = useMemo(() => {
     if (!entropy || !mnemonic) return null;
@@ -239,7 +240,7 @@ export function HomePage() {
             cardId="entropy"
             title="1. Entropy"
             badge={`${bits} bits`}
-            whyHref={routes.guideTaproot}
+            whyHref={`${routes.reference}#entropy`}
             primaryValues={[
               { label: "Hex", value: hex, copyValue: hex },
               {
@@ -249,14 +250,7 @@ export function HomePage() {
               },
             ]}
             stepsContent={
-              <div className="flex flex-col gap-1">
-                <span className="text-muted-foreground text-xs font-medium">
-                  SHA-256 checksum bits (first ENT/32 bits)
-                </span>
-                <code className="font-mono text-xs tabular-nums">
-                  {checksumLabel}
-                </code>
-              </div>
+              entropyTrace ? <TraceSteps rows={entropyTrace.trace} /> : null
             }
             codeSource={entropyCodeSource}
             valueHighlights={cardStates.entropy?.highlights}
@@ -269,7 +263,7 @@ export function HomePage() {
             cardId="mnemonic"
             title="2. Mnemonic"
             badge={`${words} words`}
-            whyHref={routes.guideTaproot}
+            whyHref={`${routes.reference}#mnemonic`}
             primaryValues={[
               { label: "Words", value: mnemonic, copyValue: mnemonic },
               {
@@ -279,14 +273,7 @@ export function HomePage() {
               },
             ]}
             stepsContent={
-              <div className="flex flex-col gap-1">
-                <span className="text-muted-foreground text-xs font-medium">
-                  11-bit BIP-39 wordlist indices
-                </span>
-                <code className="font-mono text-xs leading-relaxed">
-                  {elevenBitLabel}
-                </code>
-              </div>
+              mnemonicTrace ? <TraceSteps rows={mnemonicTrace.trace} /> : null
             }
             codeSource={mnemonicCodeSource}
             valueHighlights={cardStates.mnemonic?.highlights}

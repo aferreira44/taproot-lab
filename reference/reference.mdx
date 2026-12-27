@@ -2,8 +2,14 @@ import {
   Callout,
   GuideArticle,
   ReferenceSection,
+  ReferenceSubsection,
   TestVector,
 } from "reference-kit";
+import {
+  abandonMnemonicChecksumVector,
+  abandonMnemonicWordsVector,
+  allZeroEntropyVector,
+} from "crypto/reference-content-vectors";
 import { referenceAnchorVector } from "crypto/reference-anchor-vector";
 
 <GuideArticle>
@@ -21,9 +27,9 @@ Step-by-step explanation of the Taproot lab pipeline. Every value below comes fr
 - [Address](#address)
 - [Descriptor](#descriptor)
 
-<Callout title="Test vectors only">
-  This page is documentation scaffolding for ticket 02+. Numbers are checked against the same
-  `crypto/` code the lab runs in production.
+<Callout title="Bits, bytes, and hex">
+  A **bit** is 0 or 1. Eight bits are a **byte**. **Hex** writes each byte as two digits
+  `0`–`9` and `a`–`f` (for example `ff` is 255).
 </Callout>
 
 <TestVector
@@ -32,16 +38,122 @@ Step-by-step explanation of the Taproot lab pipeline. Every value below comes fr
   expected={referenceAnchorVector.expected}
 />
 
-<ReferenceSection id="entropy" title="Entropy" />
+<ReferenceSection id="entropy" title="Entropy">
 
-<ReferenceSection id="mnemonic" title="Mnemonic" />
+### What it is
 
-<ReferenceSection id="seed" title="Seed" />
+Entropy is unpredictability measured in bits. The lab uses **128** bits (12 words) or **256** bits
+(24 words). More bits mean a larger search space for an attacker.
 
-<ReferenceSection id="account-key" title="Account key" />
+### Goes in
 
-<ReferenceSection id="address" title="Address" />
+Your chosen source produces raw bytes: **Random** (browser CSPRNG), **Hex** (you paste bytes), or
+**Dice** (digits 1–6 hashed with SHA-256).
 
-<ReferenceSection id="descriptor" title="Descriptor" />
+### Comes out
+
+Card 2 (Mnemonic) consumes the same byte array, shown as hex on Card 1.
+
+<TestVector
+  name={allZeroEntropyVector.name}
+  input={allZeroEntropyVector.input}
+  expected={allZeroEntropyVector.expected}
+/>
+
+<ReferenceSubsection id="entropy-random" title="Random source">
+
+The **Regenerate** button asks `crypto.getRandomValues` for fresh bytes. This is suitable for
+learning only — use a vetted wallet for real funds.
+
+</ReferenceSubsection>
+
+<ReferenceSubsection id="entropy-hex" title="Hex source">
+
+Paste an even number of hex digits (32 chars = 128 bits, 64 = 256). Predictable values such as all
+zeros are **unsafe** for real money; they are fine for test vectors.
+
+</ReferenceSubsection>
+
+<ReferenceSubsection id="entropy-dice" title="Dice source">
+
+Roll digits `1`–`6`. The lab hashes the roll string with SHA-256: full digest for 256 bits, first
+16 bytes for 128 bits. Each roll carries about log₂(6) ≈ 2.585 bits, so **50** rolls reach ~129 bits
+and **99** rolls ~256 bits. **99** is the common convention before SHA-256 mixes the rolls.
+
+</ReferenceSubsection>
+
+</ReferenceSection>
+
+<ReferenceSection id="mnemonic" title="Mnemonic">
+
+### What it is
+
+A mnemonic is a ordered list of words from the BIP-39 English list (2048 words). The same entropy
+always maps to the same phrase.
+
+### Transformation
+
+SHA-256(entropy) supplies checksum bits; entropy and checksum are split into 11-bit groups; each
+group picks a word by index.
+
+### Comes out
+
+Card 3 (Seed) receives the space-separated words plus an optional passphrase.
+
+<TestVector
+  name={abandonMnemonicChecksumVector.name}
+  input={abandonMnemonicChecksumVector.input}
+  expected={abandonMnemonicChecksumVector.expected}
+/>
+
+<TestVector
+  name={abandonMnemonicWordsVector.name}
+  input={abandonMnemonicWordsVector.input}
+  expected={abandonMnemonicWordsVector.expected}
+/>
+
+<ReferenceSubsection id="mnemonic-checksum" title="Checksum bits">
+
+Append the first ENT/32 bits of SHA-256(entropy) to the entropy bits before grouping.
+
+</ReferenceSubsection>
+
+<ReferenceSubsection id="mnemonic-groups" title="11-bit groups">
+
+Split the combined bitstring into chunks of 11 bits. Twelve words need 132 bits (128 + 4 checksum).
+
+</ReferenceSubsection>
+
+<ReferenceSubsection id="mnemonic-wordlist" title="Wordlist lookup">
+
+Each 11-bit value is an index 0–2047 into the English wordlist shipped with BIP-39.
+
+</ReferenceSubsection>
+
+</ReferenceSection>
+
+<ReferenceSection id="seed" title="Seed">
+
+Content coming in ticket 03.
+
+</ReferenceSection>
+
+<ReferenceSection id="account-key" title="Account key">
+
+Content coming in a later ticket.
+
+</ReferenceSection>
+
+<ReferenceSection id="address" title="Address">
+
+Content coming in a later ticket.
+
+</ReferenceSection>
+
+<ReferenceSection id="descriptor" title="Descriptor">
+
+Content coming in a later ticket.
+
+</ReferenceSection>
 
 </GuideArticle>

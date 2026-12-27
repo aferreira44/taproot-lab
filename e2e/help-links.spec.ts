@@ -12,7 +12,7 @@ test.describe("help links to /reference", () => {
       const hash = href!.split("#")[1];
       expect(hash, `malformed reference link ${href}`).toBeTruthy();
       await page.goto(href!);
-      await expect(page.getByTestId(`reference-section-${hash}`)).toBeVisible();
+      await expect(page.locator(`#${hash}`)).toBeVisible();
     }
   });
 });

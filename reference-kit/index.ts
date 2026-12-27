@@ -4,6 +4,8 @@ export { GuideArticle } from "./GuideArticle";
 export type { GuideArticleProps } from "./GuideArticle";
 export { ReferenceSection } from "./ReferenceSection";
 export type { ReferenceSectionProps } from "./ReferenceSection";
+export { ReferenceSubsection } from "./ReferenceSubsection";
+export type { ReferenceSubsectionProps } from "./ReferenceSubsection";
 export { RunnableCode } from "./RunnableCode";
 export type { RunnableCodeProps } from "./RunnableCode";
 export { TestVector } from "./TestVector";
