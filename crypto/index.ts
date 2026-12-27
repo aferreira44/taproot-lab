@@ -44,9 +44,12 @@ export {
 export { BIP341_TAGGED_HASH_VECTORS } from "./bip341-vectors";
 export {
   bech32mBuildCodeSource,
+  bip32BuildCodeSource,
   descriptorChecksumBuildCodeSource,
   taprootTweakBuildCodeSource,
 } from "./build-guide-sources";
+export { BIP32_OFFICIAL_VECTORS } from "./bip32-vectors";
+export { deriveBip86AccountKeyWithTrace, derivePathXpub } from "./bip32";
 export { referenceAnchorVector } from "./reference-anchor-vector";
 export { bytesToBitString, checksumBitCount } from "./bits";
 export {

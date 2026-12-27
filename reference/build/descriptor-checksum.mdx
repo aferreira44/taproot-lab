@@ -1,0 +1,94 @@
+import { Callout, GuideArticle, RunnableCode, TestVector } from "reference-kit";
+import {
+  descriptorChecksum,
+  descriptorChecksumBuildCodeSource,
+  descriptorChecksumValid,
+  descriptorChecksumWithTrace,
+} from "crypto";
+
+export const bip380TrVector = {
+  name: "BIP-380 Taproot descriptor checksum",
+  input: {
+    script:
+      "tr([73c5da0a/86h/0h/0h]xpub6BgBgsespWvERF3LHQu6CnqdvfEvtMcQjYrcRzx53QJjSxarj2afYWcLteoGVky7D3UKDP9QyrLprQ3VCECoY49yfdDEHGCtMMj92pReUsQ/0/*)",
+  },
+  expected: {
+    checksum: "se42yddx",
+  },
+};
+
+export const bip380RawVector = {
+  name: "BIP-380 raw script checksum",
+  input: {
+    script: "raw(deadbeef)",
+  },
+  expected: {
+    checksum: "89f8spxm",
+  },
+};
+
+<GuideArticle>
+
+# Build: descriptor-checksum
+
+Output descriptors carry an eight-character checksum after `#` (BIP-380). The checksum expands each
+script character into a custom symbol stream, runs a 40-bit **polymod** (similar in spirit to
+bech32, but with a different generator set), and maps the result into the bech32 charset. Watch-only
+imports reject typos before they reach path derivation.
+
+## Script expansion and polymod
+
+Only characters in the BIP-380 input charset participate. Input symbols are grouped in threes and
+compressed into one expanded checksum symbol each (with shorter tails encoded separately). The final
+eight characters append after `#` to form an import-safe descriptor string — exactly what the
+Descriptor card displays.
+
+<Callout title="Same function as the Pipeline">
+  `descriptorChecksum` and `descriptorChecksumValid` in **crypto** are the
+  production helpers the Descriptor card calls when it builds
+  `tr([fp/86h/0h/0h]xpub…/0/*)#…`.
+</Callout>
+
+<TestVector
+  name={bip380TrVector.name}
+  input={bip380TrVector.input}
+  expected={bip380TrVector.expected}
+/>
+
+<TestVector
+  name={bip380RawVector.name}
+  input={bip380RawVector.input}
+  expected={bip380RawVector.expected}
+/>
+
+<RunnableCode
+  title="descriptor-checksum.ts (production module)"
+  source={descriptorChecksumBuildCodeSource}
+  run={() => descriptorChecksum(bip380TrVector.input.script)}
+/>
+
+<RunnableCode
+  title="Trace: descriptorChecksumWithTrace"
+  source={`import { descriptorChecksumWithTrace } from "crypto";
+
+descriptorChecksumWithTrace(script);`}
+run={() =>
+JSON.stringify(descriptorChecksumWithTrace(bip380TrVector.input.script), null, 2)
+}
+/>
+
+<RunnableCode
+  title="Validate a full descriptor with checksum"
+  source={`import { descriptorChecksumValid } from "crypto";
+
+descriptorChecksumValid(script + "#" + checksum);`}
+  run={() =>
+    String(
+      descriptorChecksumValid(
+        `${bip380TrVector.input.script}#${bip380TrVector.expected.checksum}`,
+),
+)
+}
+/>
+
+</GuideArticle>

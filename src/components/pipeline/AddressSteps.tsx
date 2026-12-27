@@ -2,11 +2,11 @@ import { routes } from "@/routes";
 
 export const addressBuildLinks = [
   {
-    href: routes.guideBuildTaprootTweak,
+    href: routes.referenceBuildTaprootTweak,
     label: "Inspect taproot-tweak implementation",
   },
   {
-    href: routes.guideBuildBech32m,
+    href: routes.referenceBuildBech32m,
     label: "Inspect bech32m implementation",
   },
 ] as const;

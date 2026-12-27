@@ -1,0 +1,79 @@
+import { Callout, GuideArticle, RunnableCode, TestVector } from "reference-kit";
+import {
+  BIP32_OFFICIAL_VECTORS,
+  bip32BuildCodeSource,
+  deriveBip86AccountKeyWithTrace,
+  derivePathXpub,
+  hexToBytes,
+  mnemonicToSeedWithTrace,
+} from "crypto";
+import { abandonAccountKeyVector } from "crypto/reference-content-vectors";
+
+export const bip32MasterVector = {
+  name: "BIP-32 vector 1 master xpub",
+  input: {
+    seedHex: "000102030405060708090a0b0c0d0e0f",
+    path: "m",
+  },
+  expected: {
+    xpub: "xpub661MyMwAqRbcFtXgS5sYJABqqG9YLmC4Q1Rdap9gSE8NqtwybGhePY2gZ29ESFjqJoCu1Rupje8YtGqsefD265TMg7usUDFdp6W1EGMcet8",
+  },
+};
+
+<GuideArticle>
+
+# Build: bip32
+
+BIP-32 turns a seed into a tree of keys. This page runs the same hand-written module the Account
+key and Address cards use: master key, hardened and public child derivation, fingerprint, and
+Base58Check serialization.
+
+## Master key, children, fingerprint, serialization
+
+HMAC-SHA512 with key `"Bitcoin seed"` splits into a 32-byte private key and a 32-byte chain code.
+Hardened children mix the parent private key; public children mix the parent public key. The
+fingerprint is the first four bytes of HASH160 of the compressed public key. Extended keys are
+serialized with Base58Check as `xprv` or `xpub`.
+
+<Callout title="Production code">
+  The snippet below is **crypto/bip32.ts**, the same module the Pipeline runs.
+</Callout>
+
+<TestVector
+  name={bip32MasterVector.name}
+  input={bip32MasterVector.input}
+  expected={bip32MasterVector.expected}
+/>
+
+<TestVector
+  name={abandonAccountKeyVector.name}
+  input={abandonAccountKeyVector.input}
+  expected={abandonAccountKeyVector.expected}
+/>
+
+<RunnableCode
+  title="bip32.ts (production module)"
+  source={bip32BuildCodeSource}
+  run={() => derivePathXpub(hexToBytes(BIP32_OFFICIAL_VECTORS[0].seedHex), "m")}
+/>
+
+<RunnableCode
+  title="Trace: BIP-86 account key"
+  source={`import { deriveBip86AccountKeyWithTrace } from "crypto";
+
+deriveBip86AccountKeyWithTrace(seed);`}
+run={() =>
+JSON.stringify(
+deriveBip86AccountKeyWithTrace(
+mnemonicToSeedWithTrace(
+"abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+"",
+).result,
+),
+null,
+2,
+)
+}
+/>
+
+</GuideArticle>

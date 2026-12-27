@@ -33,6 +33,8 @@ Step-by-step explanation of the Taproot lab pipeline. Every value below comes fr
 - [Address](#address)
 - [Descriptor](#descriptor)
 
+Build pages: [bip32](/reference/build/bip32), [bech32m](/reference/build/bech32m), [taproot-tweak](/reference/build/taproot-tweak), [descriptor-checksum](/reference/build/descriptor-checksum).
+
 <Callout title="Bits, bytes, and hex">
   A **bit** is 0 or 1. Eight bits are a **byte**. **Hex** writes each byte as
   two digits `0`–`9` and `a`–`f` (for example `ff` is 255).
@@ -280,7 +282,7 @@ root that tweaks `P` into `Q`. BIP-86 commits to **no script tree**, so
   expected={abandonAddressTweakVector.expected}
 />
 
-Walk the production tweak on the [taproot-tweak build page](/guide/build/taproot-tweak).
+Walk the production tweak on the [taproot-tweak build page](/reference/build/taproot-tweak).
 
 </ReferenceSubsection>
 
@@ -289,7 +291,7 @@ Walk the production tweak on the [taproot-tweak build page](/guide/build/taproot
 Witness version **1** uses **bech32m** (BIP-350), not classic bech32. The encoder writes hrp `bc`,
 version `1`, the 5-bit groups of `Q`, and a six-character checksum, producing `bc1p…`.
 
-The [bech32m build page](/guide/build/bech32m) runs the same encoder.
+The [bech32m build page](/reference/build/bech32m) runs the same encoder.
 
 </ReferenceSubsection>
 
@@ -345,7 +347,7 @@ and the receive-chain wildcard. BIP-389 multi-path notation can bundle receive a
 The trailing eight characters after `#` catch typos before import. The checksum expands the script
 characters, runs a polymod, and maps the result into the bech32 charset.
 
-The [descriptor-checksum build page](/guide/build/descriptor-checksum) runs the same function.
+The [descriptor-checksum build page](/reference/build/descriptor-checksum) runs the same function.
 
 </ReferenceSubsection>
 

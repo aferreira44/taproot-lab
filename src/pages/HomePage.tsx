@@ -4,7 +4,10 @@ import { DerivationPathReadonly } from "@/components/controls/DerivationPathRead
 import { EntropyControls } from "@/components/controls/EntropyControls";
 import { PassphraseControl } from "@/components/controls/PassphraseControl";
 import { addressBuildLinks } from "@/components/pipeline/AddressSteps";
-import { descriptorBuildLinks } from "@/components/pipeline/DescriptorSteps";
+import {
+  accountBuildLinks,
+  descriptorBuildLinks,
+} from "@/components/pipeline/DescriptorSteps";
 import { PipelineCard } from "@/components/pipeline/PipelineCard";
 import { TraceSteps } from "@/components/pipeline/TraceSteps";
 import { PipelineConnector } from "@/components/pipeline/PipelineConnector";
@@ -331,6 +334,7 @@ export function HomePage() {
                 codeSource={accountCodeSource}
                 valueHighlights={cardStates["account-key"]?.highlights}
                 skipped={cardStates["account-key"]?.skipped}
+                buildLinks={accountBuildLinks}
               />
 
               {receiveAddress ? (

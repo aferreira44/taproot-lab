@@ -30,6 +30,14 @@ describe("public Taproot receive address", () => {
       BIP86_ABANDON_RECEIVE_TAPROOT.outputKeyHex,
     );
     expect(result.derivationPath).toBe("m/86'/0'/0'/0/0");
+    expect(
+      result.compressedPubKeyHex.startsWith("02") ||
+        result.compressedPubKeyHex.startsWith("03"),
+    ).toBe(true);
+    expect(result.compressedPubKeyHex.slice(2)).toBe(result.internalKeyHex);
+    expect(result.compressedPubKeyHex).toBe(
+      "03cc8a4bc64d897bddc5fbc2f670f7a8ba0b386779106cf1223c6fc5d7cd6fc115",
+    );
 
     const titles = trace.map((row) => row.title);
     expect(titles[0]).toMatch(/from card 4/i);
