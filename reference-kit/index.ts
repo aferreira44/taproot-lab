@@ -10,3 +10,20 @@ export { RunnableCode } from "./RunnableCode";
 export type { RunnableCodeProps } from "./RunnableCode";
 export { TestVector } from "./TestVector";
 export type { TestVectorProps } from "./TestVector";
+export { FlowDiagram } from "./FlowDiagram";
+export type {
+  FlowArrow,
+  FlowBox,
+  FlowBoxKind,
+  FlowDiagramData,
+  FlowDiagramProps,
+  FlowInputGroup,
+} from "./FlowDiagram";
+export {
+  DISPLAY_VALUE_COLLAPSE_THRESHOLD,
+  DISPLAY_VALUE_HEAD_TAIL,
+  copyDisplayValue,
+  formatDisplayValue,
+  isLongDisplayValue,
+} from "./display-value";
+export { pipelineOverviewDiagram } from "./pipeline-overview";
