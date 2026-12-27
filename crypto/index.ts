@@ -26,7 +26,13 @@ export {
   appendDescriptorChecksum,
   descriptorChecksum,
   descriptorChecksumValid,
+  descriptorChecksumWithTrace,
 } from "./descriptor-checksum";
+export {
+  bip86TaprootReceiveDescriptor,
+  bip86TaprootReceiveDescriptorWithTrace,
+  type TaprootReceiveDescriptor,
+} from "./descriptor";
 export {
   BIP350_BECH32M_VECTORS,
   BIP86_ABANDON_RECEIVE_TAPROOT,

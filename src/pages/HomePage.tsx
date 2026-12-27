@@ -4,10 +4,7 @@ import { DerivationPathReadonly } from "@/components/controls/DerivationPathRead
 import { EntropyControls } from "@/components/controls/EntropyControls";
 import { PassphraseControl } from "@/components/controls/PassphraseControl";
 import { addressBuildLinks } from "@/components/pipeline/AddressSteps";
-import {
-  DescriptorSteps,
-  descriptorBuildLinks,
-} from "@/components/pipeline/DescriptorSteps";
+import { descriptorBuildLinks } from "@/components/pipeline/DescriptorSteps";
 import { PipelineCard } from "@/components/pipeline/PipelineCard";
 import { TraceSteps } from "@/components/pipeline/TraceSteps";
 import { PipelineConnector } from "@/components/pipeline/PipelineConnector";
@@ -21,7 +18,7 @@ import {
   mnemonicCodeSource,
   seedCodeSource,
 } from "@/crypto/code-sources";
-import { bip86TaprootReceiveDescriptor } from "@/crypto/descriptor-checksum";
+import { bip86TaprootReceiveDescriptorWithTrace } from "@/crypto/descriptor-checksum";
 import {
   mnemonicToSeedWithTrace,
   seedToHex,
@@ -122,10 +119,12 @@ export function HomePage() {
 
   const receiveAddress = addressTrace?.result ?? null;
 
-  const descriptor = useMemo(() => {
+  const descriptorTrace = useMemo(() => {
     if (!account) return null;
-    return bip86TaprootReceiveDescriptor(account);
+    return bip86TaprootReceiveDescriptorWithTrace(account);
   }, [account]);
+
+  const descriptor = descriptorTrace?.result ?? null;
 
   const avalancheCards = useMemo((): AvalancheCardConfig[] => {
     if (!entropy) {
@@ -374,7 +373,7 @@ export function HomePage() {
                         cardId="descriptor"
                         title="6. Descriptor"
                         badge="BIP-380 · Watch-only"
-                        whyHref={routes.guideDescriptors}
+                        whyHref={`${routes.reference}#descriptor`}
                         primaryValues={[
                           {
                             label: "Descriptor",
@@ -388,10 +387,9 @@ export function HomePage() {
                           },
                         ]}
                         stepsContent={
-                          <DescriptorSteps
-                            descriptor={descriptor}
-                            masterFingerprint={account.masterFingerprint}
-                          />
+                          descriptorTrace ? (
+                            <TraceSteps rows={descriptorTrace.trace} />
+                          ) : null
                         }
                         codeSource={descriptorChecksumCodeSource}
                         valueHighlights={cardStates.descriptor?.highlights}

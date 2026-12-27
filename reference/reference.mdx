@@ -9,6 +9,7 @@ import {
   abandonAccountKeyVector,
   abandonAddressTweakVector,
   abandonAddressVector,
+  abandonDescriptorVector,
   abandonMnemonicChecksumVector,
   abandonMnemonicWordsVector,
   abandonSeedTrezorVector,
@@ -281,7 +282,64 @@ The [bech32m build page](/guide/build/bech32m) runs the same encoder.
 
 <ReferenceSection id="descriptor" title="Descriptor">
 
-Content coming in a later ticket.
+### What it is
+
+An output descriptor is one importable string that tells a wallet **which script type**, **which
+keys**, and **which derivation path** to use. This lab builds the BIP-86 receive descriptor
+`tr([fp/86h/0h/0h]xpub…/0/*)#checksum`.
+
+### Goes in
+
+Card 4's master fingerprint and account xpub. The Descriptor does not use the Address.
+
+### Transformation
+
+1. Write the key origin `[fp/86h/0h/0h]`.
+2. Place the account xpub inside `tr(…/0/*)`.
+3. Compute the eight-character BIP-380 checksum and append `#checksum`.
+
+### Comes out
+
+The full descriptor a watch-only wallet can import.
+
+<TestVector
+  name={abandonDescriptorVector.name}
+  input={abandonDescriptorVector.input}
+  expected={abandonDescriptorVector.expected}
+/>
+
+<ReferenceSubsection id="descriptor-key-origin" title="Key origin">
+
+The origin `[73c5da0a/86h/0h/0h]` records which master key and which hardened path produced the
+account xpub. Wallets use it to label the imported account. An apostrophe `'` and the letter `h`
+both mark hardened steps: `86'/0'/0'` is the same path as `86h/0h/0h`.
+
+</ReferenceSubsection>
+
+<ReferenceSubsection id="descriptor-script" title="tr(...) and why a bare xpub fails">
+
+An xpub alone never says whether to derive Legacy, Nested SegWit, Native SegWit, or Taproot
+scripts, or which origin produced it. The `tr(KEY/0/*)` template fixes the script type to Taproot
+and the receive-chain wildcard. BIP-389 multi-path notation can bundle receive and change as
+`/<0;1>/*`; this lab shows only `/0/*`.
+
+</ReferenceSubsection>
+
+<ReferenceSubsection id="descriptor-checksum" title="BIP-380 checksum">
+
+The trailing eight characters after `#` catch typos before import. The checksum expands the script
+characters, runs a polymod, and maps the result into the bech32 charset.
+
+The [descriptor-checksum build page](/guide/build/descriptor-checksum) runs the same function.
+
+</ReferenceSubsection>
+
+<ReferenceSubsection id="descriptor-watch-only" title="Watch-only use">
+
+A Taproot descriptor contains public keys and derivation metadata only. A watch-only wallet can
+monitor balances and build unsigned transactions without holding private keys.
+
+</ReferenceSubsection>
 
 </ReferenceSection>
 

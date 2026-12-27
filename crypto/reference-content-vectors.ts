@@ -4,6 +4,7 @@ import { bytesToHex, hexToBytes } from "./bytes";
 import { entropyDisplayWithTrace } from "./entropy-trace";
 import { mnemonicToSeedWithTrace } from "./seed";
 import { deriveTaprootReceiveAddressWithTrace } from "./taproot-address";
+import { bip86TaprootReceiveDescriptorWithTrace } from "./descriptor";
 
 const ALL_ZERO_ENTROPY = hexToBytes("00000000000000000000000000000000");
 const ABANDON_ENTROPY = ALL_ZERO_ENTROPY;
@@ -94,5 +95,22 @@ export const abandonAddressTweakVector = {
   expected: {
     tweak: abandonAddress.result.tweakHex,
     outputKey: abandonAddress.result.outputKeyHex,
+  },
+};
+
+const abandonDescriptor = bip86TaprootReceiveDescriptorWithTrace(
+  abandonAccount.result,
+);
+
+export const abandonDescriptorVector = {
+  name: "BIP-86 receive descriptor for abandon…about",
+  input: {
+    masterFingerprint: abandonAccount.result.masterFingerprint,
+    accountXpub: abandonAccount.result.accountXpub,
+  },
+  expected: {
+    body: abandonDescriptor.result.body,
+    checksum: abandonDescriptor.result.checksum,
+    descriptor: abandonDescriptor.result.full,
   },
 };

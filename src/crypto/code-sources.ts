@@ -10,7 +10,7 @@ import bytesModuleSource from "../../crypto/bytes.ts?raw";
 import descriptorChecksumModuleSource from "../../crypto/descriptor-checksum.ts?raw";
 import entropyTraceModuleSource from "../../crypto/entropy-trace.ts?raw";
 import taprootTweakModuleSource from "../../crypto/taproot-tweak.ts?raw";
-import descriptorBip86ModuleSource from "@/crypto/descriptor-bip86.ts?raw";
+import descriptorModuleSource from "../../crypto/descriptor.ts?raw";
 
 import { collapseComposingSource } from "@/lib/collapse-composing-source";
 
@@ -43,9 +43,9 @@ export const accountCodeSource = [
 ].join("\n\n");
 export const descriptorChecksumCodeSource = [
   "// descriptor-checksum.ts",
-  descriptorChecksumModuleSource,
-  "// descriptor-bip86.ts (pipeline wrapper)",
-  descriptorBip86ModuleSource,
+  collapseComposingSource(descriptorChecksumModuleSource),
+  "// descriptor.ts",
+  collapseComposingSource(descriptorModuleSource),
 ].join("\n\n");
 export const taprootAddressCodeSource = [
   "// bech32m.ts",
