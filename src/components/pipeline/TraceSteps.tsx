@@ -5,7 +5,10 @@ import { Button } from "@/components/ui/button";
 import { copyText } from "@/lib/copy-text";
 import { focusRingClass } from "@/lib/focus";
 import { cn } from "@/lib/utils";
-import { traceRowsToFlowDiagram } from "@/lib/trace-to-flow-diagram";
+import {
+  traceRowsToFlowDiagram,
+  type TraceDiagramContext,
+} from "@/lib/trace-to-flow-diagram";
 import type { CryptoTraceRow } from "crypto/trace";
 import { FlowDiagram, formatDisplayValue, isLongDisplayValue } from "reference-kit";
 
@@ -14,6 +17,7 @@ type TraceStepsProps = {
   /** Stable id for the Steps flow diagram (e.g. mnemonic-steps). */
   diagramId?: string;
   diagramTitle?: string;
+  diagramContext?: TraceDiagramContext;
 };
 
 function TraceField({ fieldKey, value }: { fieldKey: string; value: string }) {
@@ -108,8 +112,13 @@ function TraceStepRow({ row, index }: { row: CryptoTraceRow; index: number }) {
   );
 }
 
-export function TraceSteps({ rows, diagramId, diagramTitle = "Steps" }: TraceStepsProps) {
-  const diagramData = diagramId ? traceRowsToFlowDiagram(rows) : null;
+export function TraceSteps({
+  rows,
+  diagramId,
+  diagramTitle = "Steps",
+  diagramContext,
+}: TraceStepsProps) {
+  const diagramData = diagramId ? traceRowsToFlowDiagram(rows, diagramContext) : null;
 
   return (
     <div className="space-y-4">

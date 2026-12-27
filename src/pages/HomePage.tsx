@@ -41,6 +41,12 @@ import {
 import { useLabSession } from "@/contexts/lab-session";
 import { routes } from "@/routes";
 
+function entropySourceLabel(source: "random" | "hex" | "dice"): string {
+  if (source === "random") return "Random";
+  if (source === "dice") return "Dice";
+  return "Hex";
+}
+
 function PipelineEmptyState() {
   return (
     <div
@@ -254,7 +260,14 @@ export function HomePage() {
               },
             ]}
             stepsContent={
-              entropyTrace ? <TraceSteps rows={entropyTrace.trace} /> : null
+              entropyTrace ? (
+                <TraceSteps
+                  rows={entropyTrace.trace}
+                  diagramId="entropy-steps"
+                  diagramTitle="Entropy"
+                  diagramContext={{ entropySourceLabel: entropySourceLabel(source) }}
+                />
+              ) : null
             }
             codeSource={entropyCodeSource}
             valueHighlights={cardStates.entropy?.highlights}
@@ -306,7 +319,13 @@ export function HomePage() {
               },
             ]}
             stepsContent={
-              seedTrace ? <TraceSteps rows={seedTrace.trace} /> : null
+              seedTrace ? (
+                <TraceSteps
+                  rows={seedTrace.trace}
+                  diagramId="seed-steps"
+                  diagramTitle="Seed"
+                />
+              ) : null
             }
             codeSource={seedCodeSource}
             valueHighlights={cardStates.seed?.highlights}
@@ -335,7 +354,13 @@ export function HomePage() {
                   },
                 ]}
                 stepsContent={
-                  accountTrace ? <TraceSteps rows={accountTrace.trace} /> : null
+                  accountTrace ? (
+                    <TraceSteps
+                      rows={accountTrace.trace}
+                      diagramId="account-key-steps"
+                      diagramTitle="Account key"
+                    />
+                  ) : null
                 }
                 codeSource={accountCodeSource}
                 valueHighlights={cardStates["account-key"]?.highlights}
@@ -366,7 +391,11 @@ export function HomePage() {
                     ]}
                     stepsContent={
                       addressTrace ? (
-                        <TraceSteps rows={addressTrace.trace} />
+                        <TraceSteps
+                          rows={addressTrace.trace}
+                          diagramId="address-steps"
+                          diagramTitle="Address"
+                        />
                       ) : null
                     }
                     codeSource={taprootAddressCodeSource}
@@ -398,7 +427,11 @@ export function HomePage() {
                         ]}
                         stepsContent={
                           descriptorTrace ? (
-                            <TraceSteps rows={descriptorTrace.trace} />
+                            <TraceSteps
+                              rows={descriptorTrace.trace}
+                              diagramId="descriptor-steps"
+                              diagramTitle="Descriptor"
+                            />
                           ) : null
                         }
                         codeSource={descriptorChecksumCodeSource}
