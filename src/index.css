@@ -82,7 +82,11 @@
 
 @keyframes avalanche-fade {
   from {
-    background-color: color-mix(in srgb, var(--primary-container) 55%, transparent);
+    background-color: color-mix(
+      in srgb,
+      var(--primary-container) 55%,
+      transparent
+    );
   }
 
   to {
@@ -92,4 +96,26 @@
 
 .animate-avalanche-fade {
   animation: avalanche-fade 2s ease-out forwards;
+}
+
+.reference-prose a:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--background),
+    0 0 0 4px var(--primary);
+  border-radius: 2px;
+}
+
+.reference-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.reference-prose th,
+.reference-prose td {
+  border: 1px solid var(--border);
+  padding: 0.4rem 0.5rem;
+  text-align: left;
+  overflow-wrap: anywhere;
 }

@@ -4,10 +4,10 @@
 
 **Blocked by:** 09
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] `/reference` and `/reference/build/*` load offline and make no external requests
-- [ ] The Reference and its index are readable at narrow widths with no horizontal scroll, in light and dark
-- [ ] Anchors, deep-link highlights, Steps rows and help links are fully keyboard-operable with visible focus
-- [ ] An automated accessibility check passes on `/` and `/reference`
-- [ ] Each section follows the template and the depth rule, and every value is a `<TestVector>`
+- [x] `/reference` and `/reference/build/*` load offline and make no external requests
+- [x] The Reference and its index are readable at narrow widths with no horizontal scroll, in light and dark
+- [x] Anchors, deep-link highlights, Steps rows and help links are fully keyboard-operable with visible focus
+- [x] An automated accessibility check passes on `/` and `/reference`
+- [x] Each section follows the template and the depth rule, and every value is a `<TestVector>`

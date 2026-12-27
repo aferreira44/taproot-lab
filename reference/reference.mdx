@@ -35,6 +35,17 @@ Step-by-step explanation of the Taproot lab pipeline. Every value below comes fr
 
 Build pages: [bip32](/reference/build/bip32), [bech32m](/reference/build/bech32m), [taproot-tweak](/reference/build/taproot-tweak), [descriptor-checksum](/reference/build/descriptor-checksum).
 
+## Pipeline overview
+
+| Card        | In                 | Out                |
+| ----------- | ------------------ | ------------------ |
+| Entropy     | source bytes       | hex entropy        |
+| Mnemonic    | entropy            | word list          |
+| Seed        | words + passphrase | 64-byte seed       |
+| Account key | seed               | xpub + fingerprint |
+| Address     | account xpub       | `bc1p…` address    |
+| Descriptor  | xpub + fingerprint | `tr(…)` descriptor |
+
 <Callout title="Bits, bytes, and hex">
   A **bit** is 0 or 1. Eight bits are a **byte**. **Hex** writes each byte as
   two digits `0`–`9` and `a`–`f` (for example `ff` is 255).
@@ -57,6 +68,11 @@ Entropy is unpredictability measured in bits. The lab uses **128** bits (12 word
 
 Your chosen source produces raw bytes: **Random** (browser CSPRNG), **Hex** (you paste bytes), or
 **Dice** (digits 1–6 hashed with SHA-256).
+
+### Transformation
+
+1. Collect 16 or 32 bytes from the chosen source.
+2. Show those bytes as hex and as a binary bit string.
 
 ### Comes out
 
@@ -109,6 +125,10 @@ whole pipeline.
 A mnemonic is a ordered list of words from the BIP-39 English list (2048 words). The same entropy
 always maps to the same phrase.
 
+### Goes in
+
+Card 1's entropy bytes.
+
 ### Transformation
 
 SHA-256(entropy) supplies checksum bits; entropy and checksum are split into 11-bit groups; each
@@ -152,7 +172,21 @@ Each 11-bit value is an index 0–2047 into the English wordlist shipped with BI
 
 <ReferenceSection id="seed" title="Seed">
 
+### What it is
+
 The Seed is 64 bytes derived from the mnemonic and optional passphrase. BIP-39 stretches them with PBKDF2 so guessing a passphrase is expensive.
+
+### Goes in
+
+Card 2's word list plus the optional passphrase.
+
+### Transformation
+
+1. Normalize the mnemonic and passphrase to NFKD.
+2. Use salt `"mnemonic"` plus the passphrase.
+3. Run PBKDF2-HMAC-SHA512 for 2048 rounds to 64 bytes.
+
+### Comes out
 
 Card 4 (Account key) consumes this 64-byte seed.
 
@@ -183,7 +217,23 @@ passphrase is mixed in only when the Seed is stretched.
 
 <ReferenceSection id="account-key" title="Account key">
 
+### What it is
+
 The account extended public key (`xpub`) at `m/86'/0'/0'` is what the Address and Descriptor cards derive from. This lab uses **BIP-86** (Taproot key-path only) on Bitcoin mainnet.
+
+### Goes in
+
+Card 3's 64-byte seed.
+
+### Transformation
+
+1. HMAC-SHA512(`"Bitcoin seed"`, seed) yields the master key and chain code.
+2. Derive three hardened children: `86'`, `0'`, `0'`.
+3. Serialize the account xpub (and xprv behind Reveal).
+
+### Comes out
+
+The account xpub and master fingerprint. Cards 5 and 6 both consume those public values.
 
 <Callout title="Hardened levels">
   Each `'` in the path is a **hardened** derivation. Hardened children need the
@@ -196,6 +246,13 @@ The account extended public key (`xpub`) at `m/86'/0'/0'` is what the Address an
   input={abandonAccountKeyVector.input}
   expected={abandonAccountKeyVector.expected}
 />
+
+<ReferenceSubsection id="account-key-master" title="Master key">
+
+HMAC-SHA512 keyed by `"Bitcoin seed"` splits the 64-byte digest into a private key and a chain
+code. The fingerprint is taken from the matching master public key.
+
+</ReferenceSubsection>
 
 <ReferenceSubsection id="account-key-path" title="Path `m/86'/0'/0'`">
 
@@ -216,7 +273,7 @@ The fingerprint is the first four bytes of `HASH160` of the master public key. D
 - **`xprv`** — extended private key (Base58Check). Needed for hardened steps and shown only behind Reveal in the lab Steps.
 - **`xpub`** — extended public key. Enough to derive **non-hardened** children (receive/change chains) and watch-only descriptors.
 
-The full byte-level walkthrough lives on the [BIP-32 build page](/reference/build/bip32) (ticket 08).
+The full byte-level walkthrough lives on the [BIP-32 build page](/reference/build/bip32).
 
 </ReferenceSubsection>
 

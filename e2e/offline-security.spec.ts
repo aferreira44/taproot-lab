@@ -93,7 +93,7 @@ test.describe("offline and network boundary", () => {
     await page
       .getByLabel(/hex entropy/i)
       .fill("00000000000000000000000000000000");
-    await page.getByLabel(/passphrase/i).fill("tutorial-secret");
+    await page.getByLabel(/passphrase \(optional bip-39 extension\)/i).fill("tutorial-secret");
 
     await page.getByRole("link", { name: /^reference$/i }).click();
     await page.getByRole("link", { name: /^lab$/i }).click();
