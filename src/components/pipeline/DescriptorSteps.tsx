@@ -36,7 +36,7 @@ export function DescriptorSteps({
       </div>
       <div className="flex flex-col gap-1">
         <span className="text-muted-foreground font-medium">
-          Script (pre-checksum)
+          Descriptor body (pre-checksum)
         </span>
         <code className="font-mono text-xs leading-relaxed break-all">
           {descriptor.body}

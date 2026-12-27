@@ -23,6 +23,7 @@ type EntropyControlsProps = {
   hexInput: string;
   onHexInputChange: (value: string) => void;
   hexShowError: boolean;
+  hexErrorMessage: string | null;
   hexStatusLabel: string;
   diceInput: string;
   onDiceInputChange: (value: string) => void;
@@ -44,6 +45,7 @@ export function EntropyControls({
   hexInput,
   onHexInputChange,
   hexShowError,
+  hexErrorMessage,
   hexStatusLabel,
   diceInput,
   onDiceInputChange,
@@ -155,9 +157,9 @@ export function EntropyControls({
             className="border-border bg-muted focus:border-primary focus:ring-primary/30 w-full rounded-md border px-3 py-2 font-mono text-sm focus:ring-2 focus:outline-none"
             onChange={(event) => onHexInputChange(event.target.value)}
           />
-          {hexShowError ? (
+          {hexShowError && hexErrorMessage ? (
             <p role="alert" className="text-destructive text-xs">
-              Enter exactly 32 hex chars (128 bits) or 64 hex chars (256 bits).
+              {hexErrorMessage}
             </p>
           ) : null}
         </div>

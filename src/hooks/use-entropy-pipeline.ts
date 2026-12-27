@@ -89,6 +89,15 @@ export function useEntropyPipeline(initialBits: EntropyBitLength = 128) {
     [hexInput],
   );
   const hexShowError = source === "hex" && !hexParsed.ok;
+  const hexErrorMessage = useMemo(() => {
+    if (hexParsed.ok || source !== "hex") {
+      return null;
+    }
+    if (hexParsed.reason === "characters") {
+      return "Hex entropy must use only 0–9 and a–f (optional 0x prefix and whitespace).";
+    }
+    return "Enter exactly 32 hex chars (128 bits) or 64 hex chars (256 bits).";
+  }, [hexParsed, source]);
   const hexStatusLabel = useMemo(() => {
     if (hexParsed.ok) {
       return `${hexParsed.bitLength} bits detected`;
@@ -131,6 +140,7 @@ export function useEntropyPipeline(initialBits: EntropyBitLength = 128) {
     hexInput,
     setHexInput,
     hexShowError,
+    hexErrorMessage,
     hexStatusLabel,
     diceInput,
     handleDiceInputChange,

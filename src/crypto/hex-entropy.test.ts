@@ -31,8 +31,14 @@ describe("parseHexEntropyInput", () => {
   });
 
   it("rejects invalid lengths", () => {
-    expect(parseHexEntropyInput("abc").ok).toBe(false);
-    expect(parseHexEntropyInput("g".repeat(32)).ok).toBe(false);
-    expect(parseHexEntropyInput("").ok).toBe(false);
+    expect(parseHexEntropyInput("abc")).toEqual({ ok: false, reason: "length" });
+    expect(parseHexEntropyInput("")).toEqual({ ok: false, reason: "length" });
+  });
+
+  it("rejects non-hex characters at valid length", () => {
+    expect(parseHexEntropyInput("g".repeat(32))).toEqual({
+      ok: false,
+      reason: "characters",
+    });
   });
 });
