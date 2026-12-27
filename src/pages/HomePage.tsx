@@ -277,7 +277,13 @@ export function HomePage() {
               },
             ]}
             stepsContent={
-              mnemonicTrace ? <TraceSteps rows={mnemonicTrace.trace} /> : null
+              mnemonicTrace ? (
+                <TraceSteps
+                  rows={mnemonicTrace.trace}
+                  diagramId="mnemonic-steps"
+                  diagramTitle="Mnemonic"
+                />
+              ) : null
             }
             codeSource={mnemonicCodeSource}
             valueHighlights={cardStates.mnemonic?.highlights}

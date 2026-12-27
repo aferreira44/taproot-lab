@@ -5,11 +5,15 @@ import { Button } from "@/components/ui/button";
 import { copyText } from "@/lib/copy-text";
 import { focusRingClass } from "@/lib/focus";
 import { cn } from "@/lib/utils";
+import { traceRowsToFlowDiagram } from "@/lib/trace-to-flow-diagram";
 import type { CryptoTraceRow } from "crypto/trace";
-import { formatDisplayValue, isLongDisplayValue } from "reference-kit";
+import { FlowDiagram, formatDisplayValue, isLongDisplayValue } from "reference-kit";
 
 type TraceStepsProps = {
   rows: readonly CryptoTraceRow[];
+  /** Stable id for the Steps flow diagram (e.g. mnemonic-steps). */
+  diagramId?: string;
+  diagramTitle?: string;
 };
 
 function TraceField({ fieldKey, value }: { fieldKey: string; value: string }) {
@@ -104,12 +108,19 @@ function TraceStepRow({ row, index }: { row: CryptoTraceRow; index: number }) {
   );
 }
 
-export function TraceSteps({ rows }: TraceStepsProps) {
+export function TraceSteps({ rows, diagramId, diagramTitle = "Steps" }: TraceStepsProps) {
+  const diagramData = diagramId ? traceRowsToFlowDiagram(rows) : null;
+
   return (
-    <ol className="list-decimal space-y-4 pl-4">
-      {rows.map((row, index) => (
-        <TraceStepRow key={`${row.title}-${index}`} row={row} index={index} />
-      ))}
-    </ol>
+    <div className="space-y-4">
+      {diagramId && diagramData ? (
+        <FlowDiagram id={diagramId} title={diagramTitle} data={diagramData} />
+      ) : null}
+      <ol className="list-decimal space-y-4 pl-4">
+        {rows.map((row, index) => (
+          <TraceStepRow key={`${row.title}-${index}`} row={row} index={index} />
+        ))}
+      </ol>
+    </div>
   );
 }
