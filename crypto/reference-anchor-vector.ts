@@ -1,6 +1,6 @@
-import { BIP350_BECH32M_VECTORS } from "crypto/bip350-vectors";
-import { encodeTaprootAddress } from "crypto/bech32m";
-import { hexToBytes } from "crypto/bytes";
+import { BIP350_BECH32M_VECTORS } from "./bip350-vectors";
+import { encodeTaprootAddress } from "./bech32m";
+import { hexToBytes } from "./bytes";
 
 const [bip350Taproot] = BIP350_BECH32M_VECTORS;
 

@@ -1,6 +1,9 @@
 import { Callout, GuideArticle, RunnableCode, TestVector } from "reference-kit";
-import { descriptorChecksum, descriptorChecksumValid } from "crypto";
-import { descriptorChecksumBuildCodeSource } from "./code-sources";
+import {
+  descriptorChecksum,
+  descriptorChecksumBuildCodeSource,
+  descriptorChecksumValid,
+} from "crypto";
 
 export const bip380TrVector = {
   name: "BIP-380 Taproot descriptor checksum",

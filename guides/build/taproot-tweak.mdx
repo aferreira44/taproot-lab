@@ -1,6 +1,10 @@
 import { Callout, GuideArticle, RunnableCode, TestVector } from "reference-kit";
-import { bytesToHex, hexToBytes, tapTweakHash } from "crypto";
-import { taprootTweakBuildCodeSource } from "./code-sources";
+import {
+  bytesToHex,
+  hexToBytes,
+  taprootTweakBuildCodeSource,
+  tapTweakHash,
+} from "crypto";
 
 export const abandonReceiveTweak = {
   name: "BIP-86 abandon receive TapTweak",

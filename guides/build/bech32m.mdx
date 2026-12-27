@@ -1,6 +1,10 @@
 import { Callout, GuideArticle, RunnableCode, TestVector } from "reference-kit";
-import { encodeSegwitAddress, encodeTaprootAddress, hexToBytes } from "crypto";
-import { bech32mBuildCodeSource } from "./code-sources";
+import {
+  bech32mBuildCodeSource,
+  encodeSegwitAddress,
+  encodeTaprootAddress,
+  hexToBytes,
+} from "crypto";
 
 export const bip350TaprootAddress = {
   name: "BIP-350 bech32m P2TR",
