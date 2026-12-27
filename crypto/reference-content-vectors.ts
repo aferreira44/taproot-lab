@@ -1,3 +1,4 @@
+import { deriveBip86AccountKeyWithTrace } from "./bip32";
 import { entropyToMnemonicWithTrace, mnemonicCoreFromEntropy } from "./bip39";
 import { bytesToHex, hexToBytes } from "./bytes";
 import { entropyDisplayWithTrace } from "./entropy-trace";
@@ -53,5 +54,16 @@ export const abandonSeedTrezorVector = {
   input: { mnemonic: abandonMnemonic, passphrase: "TREZOR" },
   expected: {
     seedHex: bytesToHex(abandonSeedTrezor.result),
+  },
+};
+
+const abandonAccount = deriveBip86AccountKeyWithTrace(abandonSeedEmpty.result);
+
+export const abandonAccountKeyVector = {
+  name: "BIP-86 account key for abandon…about",
+  input: { path: "m/86'/0'/0'" },
+  expected: {
+    masterFingerprint: abandonAccount.result.masterFingerprint,
+    accountXpub: abandonAccount.result.accountXpub,
   },
 };

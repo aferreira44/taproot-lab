@@ -6,6 +6,7 @@ import {
   TestVector,
 } from "reference-kit";
 import {
+  abandonAccountKeyVector,
   abandonMnemonicChecksumVector,
   abandonMnemonicWordsVector,
   abandonSeedTrezorVector,
@@ -162,7 +163,40 @@ Any UTF-8 passphrase is valid — including empty. A wrong passphrase is not an 
 
 <ReferenceSection id="account-key" title="Account key">
 
-Content coming in a later ticket.
+The account extended public key (`xpub`) at `m/86'/0'/0'` is what the Address and Descriptor cards derive from. This lab uses **BIP-86** (Taproot key-path only) on Bitcoin mainnet.
+
+<Callout title="Hardened levels">
+  Each `'` in the path is a **hardened** derivation. Hardened children need the parent **private** key, so you cannot recover account funds from the `xpub` alone across an account boundary.
+</Callout>
+
+<TestVector
+  name={abandonAccountKeyVector.name}
+  input={abandonAccountKeyVector.input}
+  expected={abandonAccountKeyVector.expected}
+/>
+
+<ReferenceSubsection id="account-key-path" title="Path `m/86'/0'/0'`">
+
+- **`86'`** — BIP-86 purpose: P2TR key-path wallets.
+- **First `0'`** — coin type Bitcoin mainnet.
+- **Second `0'`** — account index (first account).
+
+</ReferenceSubsection>
+
+<ReferenceSubsection id="account-key-fingerprint" title="Master fingerprint">
+
+The fingerprint is the first four bytes of `HASH160` of the master public key. Descriptors use it in the key origin `[fp/86h/0h/0h]`.
+
+</ReferenceSubsection>
+
+<ReferenceSubsection id="account-key-xprv-xpub" title="xprv vs xpub">
+
+- **`xprv`** — extended private key (Base58Check). Needed for hardened steps and shown only behind Reveal in the lab Steps.
+- **`xpub`** — extended public key. Enough to derive **non-hardened** children (receive/change chains) and watch-only descriptors.
+
+The full byte-level walkthrough lives on the [BIP-32 build page](/reference/build/bip32) (ticket 08).
+
+</ReferenceSubsection>
 
 </ReferenceSection>
 

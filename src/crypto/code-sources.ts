@@ -1,4 +1,6 @@
 import accountModuleSource from "@/crypto/account.ts?raw";
+import base58ModuleSource from "../../crypto/base58check.ts?raw";
+import bip32ModuleSource from "../../crypto/bip32.ts?raw";
 import seedModuleSource from "../../crypto/seed.ts?raw";
 import taprootAddressModuleSource from "@/crypto/taproot-address.ts?raw";
 import bech32mModuleSource from "../../crypto/bech32m.ts?raw";
@@ -31,7 +33,14 @@ export const mnemonicCodeSource = [
 ].join("\n\n");
 
 export const seedCodeSource = collapseComposingSource(seedModuleSource);
-export const accountCodeSource = accountModuleSource;
+export const accountCodeSource = [
+  "// base58check.ts",
+  base58ModuleSource,
+  "// bip32.ts",
+  collapseComposingSource(bip32ModuleSource),
+  "// account.ts (pipeline wrapper)",
+  accountModuleSource,
+].join("\n\n");
 export const descriptorChecksumCodeSource = [
   "// descriptor-checksum.ts",
   descriptorChecksumModuleSource,

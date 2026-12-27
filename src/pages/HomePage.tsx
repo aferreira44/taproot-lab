@@ -3,7 +3,6 @@ import { useMemo } from "react";
 import { DerivationPathReadonly } from "@/components/controls/DerivationPathReadonly";
 import { EntropyControls } from "@/components/controls/EntropyControls";
 import { PassphraseControl } from "@/components/controls/PassphraseControl";
-import { AccountKeySteps } from "@/components/pipeline/AccountKeySteps";
 import {
   AddressSteps,
   addressBuildLinks,
@@ -15,7 +14,7 @@ import {
 import { PipelineCard } from "@/components/pipeline/PipelineCard";
 import { TraceSteps } from "@/components/pipeline/TraceSteps";
 import { PipelineConnector } from "@/components/pipeline/PipelineConnector";
-import { deriveAccountKeyFromSeed } from "@/crypto/account";
+import { deriveAccountKeyFromSeedWithTrace } from "@/crypto/account";
 import { deriveTaprootReceiveAddress } from "@/crypto/taproot-address";
 import {
   accountCodeSource,
@@ -112,10 +111,12 @@ export function HomePage() {
   const seedHex = seed ? seedToHex(seed) : "";
   const passphraseActive = seedUsesPassphrase(passphrase);
 
-  const account = useMemo(() => {
+  const accountTrace = useMemo(() => {
     if (!seed) return null;
-    return deriveAccountKeyFromSeed(seed);
+    return deriveAccountKeyFromSeedWithTrace(seed);
   }, [seed]);
+
+  const account = accountTrace?.result ?? null;
 
   const receiveAddress = useMemo(() => {
     if (!account) return null;
@@ -311,7 +312,7 @@ export function HomePage() {
                 cardId="account-key"
                 title="4. Account key"
                 badge="BIP-86"
-                whyHref={routes.guideDescriptors}
+                whyHref={`${routes.reference}#account-key`}
                 primaryValues={[
                   {
                     label: "Account xpub",
@@ -324,7 +325,9 @@ export function HomePage() {
                     copyValue: account.masterFingerprint,
                   },
                 ]}
-                stepsContent={<AccountKeySteps account={account} />}
+                stepsContent={
+                  accountTrace ? <TraceSteps rows={accountTrace.trace} /> : null
+                }
                 codeSource={accountCodeSource}
                 valueHighlights={cardStates["account-key"]?.highlights}
                 skipped={cardStates["account-key"]?.skipped}
