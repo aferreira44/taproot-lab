@@ -8,6 +8,8 @@ import {
 import {
   abandonMnemonicChecksumVector,
   abandonMnemonicWordsVector,
+  abandonSeedTrezorVector,
+  abandonSeedVector,
   allZeroEntropyVector,
 } from "crypto/reference-content-vectors";
 import { referenceAnchorVector } from "crypto/reference-anchor-vector";
@@ -134,7 +136,27 @@ Each 11-bit value is an index 0–2047 into the English wordlist shipped with BI
 
 <ReferenceSection id="seed" title="Seed">
 
-Content coming in ticket 03.
+The Seed is 64 bytes derived from the mnemonic and optional passphrase. BIP-39 stretches them with PBKDF2 so guessing a passphrase is expensive.
+
+Card 4 (Account key) consumes this 64-byte seed.
+
+<TestVector
+  name={abandonSeedVector.name}
+  input={abandonSeedVector.input}
+  expected={abandonSeedVector.expected}
+/>
+
+<ReferenceSubsection id="seed-passphrase" title="Passphrase">
+
+Any UTF-8 passphrase is valid — including empty. A wrong passphrase is not an error; it produces a different wallet.
+
+<TestVector
+  name={abandonSeedTrezorVector.name}
+  input={abandonSeedTrezorVector.input}
+  expected={abandonSeedTrezorVector.expected}
+/>
+
+</ReferenceSubsection>
 
 </ReferenceSection>
 

@@ -1,6 +1,7 @@
 import { entropyToMnemonicWithTrace, mnemonicCoreFromEntropy } from "./bip39";
 import { bytesToHex, hexToBytes } from "./bytes";
 import { entropyDisplayWithTrace } from "./entropy-trace";
+import { mnemonicToSeedWithTrace } from "./seed";
 
 const ALL_ZERO_ENTROPY = hexToBytes("00000000000000000000000000000000");
 const ABANDON_ENTROPY = ALL_ZERO_ENTROPY;
@@ -33,5 +34,24 @@ export const abandonMnemonicWordsVector = {
   input: { entropyHex: bytesToHex(ABANDON_ENTROPY) },
   expected: {
     mnemonic: abandonMnemonic,
+  },
+};
+
+const abandonSeedEmpty = mnemonicToSeedWithTrace(abandonMnemonic, "");
+const abandonSeedTrezor = mnemonicToSeedWithTrace(abandonMnemonic, "TREZOR");
+
+export const abandonSeedVector = {
+  name: "BIP-39 seed for abandon…about (no passphrase)",
+  input: { mnemonic: abandonMnemonic, passphrase: "(empty)" },
+  expected: {
+    seedHex: bytesToHex(abandonSeedEmpty.result),
+  },
+};
+
+export const abandonSeedTrezorVector = {
+  name: "BIP-39 seed with passphrase TREZOR",
+  input: { mnemonic: abandonMnemonic, passphrase: "TREZOR" },
+  expected: {
+    seedHex: bytesToHex(abandonSeedTrezor.result),
   },
 };

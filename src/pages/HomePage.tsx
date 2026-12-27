@@ -27,7 +27,7 @@ import {
 } from "@/crypto/code-sources";
 import { bip86TaprootReceiveDescriptor } from "@/crypto/descriptor-checksum";
 import {
-  mnemonicToSeedBytes,
+  mnemonicToSeedWithTrace,
   seedToHex,
   seedUsesPassphrase,
 } from "@/crypto/seed";
@@ -102,10 +102,12 @@ export function HomePage() {
     [entropy],
   );
 
-  const seed = useMemo(() => {
+  const seedTrace = useMemo(() => {
     if (!entropy || !mnemonic) return null;
-    return mnemonicToSeedBytes(mnemonic, passphrase);
+    return mnemonicToSeedWithTrace(mnemonic, passphrase);
   }, [entropy, mnemonic, passphrase]);
+
+  const seed = seedTrace?.result ?? null;
 
   const seedHex = seed ? seedToHex(seed) : "";
   const passphraseActive = seedUsesPassphrase(passphrase);
@@ -286,7 +288,7 @@ export function HomePage() {
             cardId="seed"
             title="3. Seed"
             badge={passphraseActive ? "passphrase" : "no passphrase"}
-            whyHref={routes.guideTaproot}
+            whyHref={`${routes.reference}#seed`}
             primaryValues={[
               { label: "Seed (hex)", value: seedHex, copyValue: seedHex },
               {
@@ -295,36 +297,7 @@ export function HomePage() {
                 copyValue: passphraseActive ? "enabled" : "none",
               },
             ]}
-            stepsContent={
-              <div className="flex flex-col gap-2 text-xs">
-                <p>
-                  <span className="text-muted-foreground font-medium">
-                    PBKDF2-HMAC-SHA512
-                  </span>{" "}
-                  with salt{" "}
-                  <code className="font-mono">
-                    &quot;mnemonic&quot; concatenated with the passphrase
-                  </code>{" "}
-                  (UTF-8 NFKD), 2048 rounds.
-                </p>
-                <p>
-                  <span className="text-muted-foreground font-medium">
-                    Mnemonic:
-                  </span>{" "}
-                  <span className="font-mono">{mnemonic}</span>
-                </p>
-                <p>
-                  <span className="text-muted-foreground font-medium">
-                    Passphrase:
-                  </span>{" "}
-                  {passphraseActive ? (
-                    <span className="font-mono">{passphrase}</span>
-                  ) : (
-                    <span className="text-muted-foreground">(empty)</span>
-                  )}
-                </p>
-              </div>
-            }
+            stepsContent={seedTrace ? <TraceSteps rows={seedTrace.trace} /> : null}
             codeSource={seedCodeSource}
             valueHighlights={cardStates.seed?.highlights}
             skipped={cardStates.seed?.skipped}

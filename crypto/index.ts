@@ -34,4 +34,5 @@ export {
   mnemonicWordGroups,
 } from "./bip39";
 export { entropyDisplayWithTrace } from "./entropy-trace";
+export { mnemonicToSeedWithTrace } from "./seed";
 export type { CryptoTraceRow, CryptoTraceResult } from "./trace";
