@@ -1,0 +1,101 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+
+import { Button } from "@/components/ui/button";
+import { copyText } from "@/lib/copy-text";
+import { focusRingClass } from "@/lib/focus";
+import { cn } from "@/lib/utils";
+import type { CryptoTraceRow } from "crypto/trace";
+
+type TraceStepsProps = {
+  rows: readonly CryptoTraceRow[];
+};
+
+function displayValue(value: string, expanded: boolean): string {
+  if (expanded || value.length <= 48) return value;
+  return `${value.slice(0, 20)}…${value.slice(-20)}`;
+}
+
+function TraceField({ fieldKey, value }: { fieldKey: string; value: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const long = value.length > 48;
+
+  return (
+    <div className="flex flex-wrap items-start gap-2 text-xs">
+      <span className="text-muted-foreground min-w-[4rem] font-medium">{fieldKey}</span>
+      <code className="font-mono [overflow-wrap:anywhere] min-w-0 flex-1 break-all tabular-nums">
+        {displayValue(value, expanded)}
+      </code>
+      {long ? (
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          className="h-6 px-2 text-xs"
+          onClick={() => setExpanded((open) => !open)}
+        >
+          {expanded ? "Collapse" : "Expand"}
+        </Button>
+      ) : null}
+      <Button
+        type="button"
+        variant="secondary"
+        size="sm"
+        className="h-6 px-2 text-xs"
+        onClick={() => void copyText(value)}
+      >
+        Copy
+      </Button>
+    </div>
+  );
+}
+
+function TraceFieldList({
+  label,
+  fields,
+}: {
+  label: string;
+  fields: Record<string, string>;
+}) {
+  const entries = Object.entries(fields);
+  if (entries.length === 0) return null;
+
+  return (
+    <div className="space-y-1">
+      <p className="text-muted-foreground text-xs font-medium">{label}</p>
+      {entries.map(([key, value]) => (
+        <TraceField key={key} fieldKey={key} value={value} />
+      ))}
+    </div>
+  );
+}
+
+export function TraceSteps({ rows }: TraceStepsProps) {
+  return (
+    <ol className="list-decimal space-y-4 pl-4">
+      {rows.map((row, index) => (
+        <li key={`${row.title}-${index}`} className="space-y-2">
+          <p className="text-xs font-semibold">{row.title}</p>
+          <p className="text-muted-foreground text-xs leading-relaxed">{row.description}</p>
+          <p className="text-xs">
+            <span className="text-muted-foreground font-medium">Operation: </span>
+            <code className="font-mono">{row.operation}</code>
+          </p>
+          <TraceFieldList label="Inputs" fields={row.inputs} />
+          <TraceFieldList label="Output" fields={row.output} />
+          {row.learnMoreHref ? (
+            <Link
+              to={row.learnMoreHref}
+              className={cn(
+                focusRingClass,
+                "text-secondary inline-block text-xs font-medium hover:underline",
+              )}
+            >
+              Learn more
+            </Link>
+          ) : null}
+        </li>
+      ))}
+    </ol>
+  );
+}
