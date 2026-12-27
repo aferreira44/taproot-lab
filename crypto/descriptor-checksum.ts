@@ -1,3 +1,5 @@
+import type { CryptoTraceResult, CryptoTraceRow } from "./trace";
+
 /** Allowed descriptor script characters (BIP-380 input charset). */
 const INPUT_CHARSET =
   "0123456789()[],'/*abcdefgh@:$%{}IJKLMNOPQRSTUVWXYZ&+-.;<=>?!^_|~ijklmnopqrstuvwxyzABCDEFGH`#\"\\ ";
@@ -68,6 +70,36 @@ export function descriptorChecksum(descriptorScript: string): string {
 /** Append the BIP-380 checksum to a descriptor script expression. */
 export function appendDescriptorChecksum(descriptorScript: string): string {
   return `${descriptorScript}#${descriptorChecksum(descriptorScript)}`;
+}
+
+// --- code tab: composing functions (collapsed in the app UI) ---
+
+/** Checksum plus a short trace of the BIP-380 expansion and polymod. */
+export function descriptorChecksumWithTrace(
+  descriptorScript: string,
+): CryptoTraceResult<string> {
+  const checksum = descriptorChecksum(descriptorScript);
+  const trace: CryptoTraceRow[] = [
+    {
+      title: "Descriptor body (pre-checksum)",
+      description:
+        "The checksum covers the script expression only, without a trailing #.",
+      operation: "input",
+      inputs: {},
+      output: { script: descriptorScript },
+      learnMoreHref: "/reference#descriptor-checksum",
+    },
+    {
+      title: "BIP-380 checksum",
+      description:
+        "Expand each character into checksum symbols, run the 40-bit polymod, and map eight charset characters.",
+      operation: "polymod",
+      inputs: { script: descriptorScript },
+      output: { checksum },
+      learnMoreHref: "/reference#descriptor-checksum",
+    },
+  ];
+  return { result: checksum, trace };
 }
 
 /** Return true when `descriptor` is `SCRIPT#CHECKSUM` with a valid checksum. */

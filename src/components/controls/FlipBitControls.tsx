@@ -1,10 +1,12 @@
 import { ChevronDown, ChevronUp, Shuffle } from "lucide-react";
 import { useId, useState } from "react";
 
+import { HelpLink } from "@/components/controls/HelpLink";
 import { Button } from "@/components/ui/button";
 import { entropyToBitGrid } from "@/crypto/flip-bit";
 import { focusRingClass } from "@/lib/focus";
 import { cn } from "@/lib/utils";
+import { routes } from "@/routes";
 
 type FlipBitControlsProps = {
   entropy: Uint8Array | null;
@@ -40,6 +42,11 @@ export function FlipBitControls({
           Flip 1 bit
         </Button>
 
+        <HelpLink
+          to={`${routes.reference}#entropy-avalanche`}
+          label="Help: flip 1 bit"
+        />
+
         <Button
           type="button"
           size="sm"
@@ -60,7 +67,7 @@ export function FlipBitControls({
 
         <span
           className={cn(
-            "text-secondary min-w-0 flex-1 basis-full text-xs font-medium break-words tabular-nums sm:basis-auto sm:flex-none",
+            "text-secondary min-w-0 flex-1 basis-full text-xs font-medium break-words tabular-nums sm:flex-none sm:basis-auto",
             !flipReport && "text-muted-foreground",
           )}
           aria-live="polite"

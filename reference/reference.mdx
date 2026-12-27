@@ -6,8 +6,14 @@ import {
   TestVector,
 } from "reference-kit";
 import {
+  abandonAccountKeyVector,
+  abandonAddressTweakVector,
+  abandonAddressVector,
+  abandonDescriptorVector,
   abandonMnemonicChecksumVector,
   abandonMnemonicWordsVector,
+  abandonSeedTrezorVector,
+  abandonSeedVector,
   allZeroEntropyVector,
 } from "crypto/reference-content-vectors";
 import { referenceAnchorVector } from "crypto/reference-anchor-vector";
@@ -27,9 +33,22 @@ Step-by-step explanation of the Taproot lab pipeline. Every value below comes fr
 - [Address](#address)
 - [Descriptor](#descriptor)
 
+Build pages: [bip32](/reference/build/bip32), [bech32m](/reference/build/bech32m), [taproot-tweak](/reference/build/taproot-tweak), [descriptor-checksum](/reference/build/descriptor-checksum).
+
+## Pipeline overview
+
+| Card        | In                 | Out                |
+| ----------- | ------------------ | ------------------ |
+| Entropy     | source bytes       | hex entropy        |
+| Mnemonic    | entropy            | word list          |
+| Seed        | words + passphrase | 64-byte seed       |
+| Account key | seed               | xpub + fingerprint |
+| Address     | account xpub       | `bc1p…` address    |
+| Descriptor  | xpub + fingerprint | `tr(…)` descriptor |
+
 <Callout title="Bits, bytes, and hex">
-  A **bit** is 0 or 1. Eight bits are a **byte**. **Hex** writes each byte as two digits
-  `0`–`9` and `a`–`f` (for example `ff` is 255).
+  A **bit** is 0 or 1. Eight bits are a **byte**. **Hex** writes each byte as
+  two digits `0`–`9` and `a`–`f` (for example `ff` is 255).
 </Callout>
 
 <TestVector
@@ -49,6 +68,11 @@ Entropy is unpredictability measured in bits. The lab uses **128** bits (12 word
 
 Your chosen source produces raw bytes: **Random** (browser CSPRNG), **Hex** (you paste bytes), or
 **Dice** (digits 1–6 hashed with SHA-256).
+
+### Transformation
+
+1. Collect 16 or 32 bytes from the chosen source.
+2. Show those bytes as hex and as a binary bit string.
 
 ### Comes out
 
@@ -82,6 +106,16 @@ and **99** rolls ~256 bits. **99** is the common convention before SHA-256 mixes
 
 </ReferenceSubsection>
 
+<ReferenceSubsection id="entropy-avalanche" title="Flip 1 bit">
+
+### Try it
+
+On the lab, **Flip 1 bit** changes a single entropy bit. Cards 1–6 all highlight because every later
+value is derived from those bits. A one-bit change in a good source should avalanche through the
+whole pipeline.
+
+</ReferenceSubsection>
+
 </ReferenceSection>
 
 <ReferenceSection id="mnemonic" title="Mnemonic">
@@ -90,6 +124,10 @@ and **99** rolls ~256 bits. **99** is the common convention before SHA-256 mixes
 
 A mnemonic is a ordered list of words from the BIP-39 English list (2048 words). The same entropy
 always maps to the same phrase.
+
+### Goes in
+
+Card 1's entropy bytes.
 
 ### Transformation
 
@@ -134,25 +172,248 @@ Each 11-bit value is an index 0–2047 into the English wordlist shipped with BI
 
 <ReferenceSection id="seed" title="Seed">
 
-Content coming in ticket 03.
+### What it is
+
+The Seed is 64 bytes derived from the mnemonic and optional passphrase. BIP-39 stretches them with PBKDF2 so guessing a passphrase is expensive.
+
+### Goes in
+
+Card 2's word list plus the optional passphrase.
+
+### Transformation
+
+1. Normalize the mnemonic and passphrase to NFKD.
+2. Use salt `"mnemonic"` plus the passphrase.
+3. Run PBKDF2-HMAC-SHA512 for 2048 rounds to 64 bytes.
+
+### Comes out
+
+Card 4 (Account key) consumes this 64-byte seed.
+
+<TestVector
+  name={abandonSeedVector.name}
+  input={abandonSeedVector.input}
+  expected={abandonSeedVector.expected}
+/>
+
+<ReferenceSubsection id="seed-passphrase" title="Passphrase">
+
+Any UTF-8 passphrase is valid — including empty. A wrong passphrase is not an error; it produces a different wallet.
+
+### Try it
+
+Type a passphrase on the lab. Cards 3–6 change; Entropy and Mnemonic stay the same, because the
+passphrase is mixed in only when the Seed is stretched.
+
+<TestVector
+  name={abandonSeedTrezorVector.name}
+  input={abandonSeedTrezorVector.input}
+  expected={abandonSeedTrezorVector.expected}
+/>
+
+</ReferenceSubsection>
 
 </ReferenceSection>
 
 <ReferenceSection id="account-key" title="Account key">
 
-Content coming in a later ticket.
+### What it is
+
+The account extended public key (`xpub`) at `m/86'/0'/0'` is what the Address and Descriptor cards derive from. This lab uses **BIP-86** (Taproot key-path only) on Bitcoin mainnet.
+
+### Goes in
+
+Card 3's 64-byte seed.
+
+### Transformation
+
+1. HMAC-SHA512(`"Bitcoin seed"`, seed) yields the master key and chain code.
+2. Derive three hardened children: `86'`, `0'`, `0'`.
+3. Serialize the account xpub (and xprv behind Reveal).
+
+### Comes out
+
+The account xpub and master fingerprint. Cards 5 and 6 both consume those public values.
+
+<Callout title="Hardened levels">
+  Each `'` in the path is a **hardened** derivation. Hardened children need the
+  parent **private** key, so you cannot recover account funds from the `xpub`
+  alone across an account boundary.
+</Callout>
+
+<TestVector
+  name={abandonAccountKeyVector.name}
+  input={abandonAccountKeyVector.input}
+  expected={abandonAccountKeyVector.expected}
+/>
+
+<ReferenceSubsection id="account-key-master" title="Master key">
+
+HMAC-SHA512 keyed by `"Bitcoin seed"` splits the 64-byte digest into a private key and a chain
+code. The fingerprint is taken from the matching master public key.
+
+</ReferenceSubsection>
+
+<ReferenceSubsection id="account-key-path" title="Path `m/86'/0'/0'`">
+
+- **`86'`** — BIP-86 purpose: P2TR key-path wallets.
+- **First `0'`** — coin type Bitcoin mainnet.
+- **Second `0'`** — account index (first account).
+
+</ReferenceSubsection>
+
+<ReferenceSubsection id="account-key-fingerprint" title="Master fingerprint">
+
+The fingerprint is the first four bytes of `HASH160` of the master public key. Descriptors use it in the key origin `[fp/86h/0h/0h]`.
+
+</ReferenceSubsection>
+
+<ReferenceSubsection id="account-key-xprv-xpub" title="xprv vs xpub">
+
+- **`xprv`** — extended private key (Base58Check). Needed for hardened steps and shown only behind Reveal in the lab Steps.
+- **`xpub`** — extended public key. Enough to derive **non-hardened** children (receive/change chains) and watch-only descriptors.
+
+The full byte-level walkthrough lives on the [BIP-32 build page](/reference/build/bip32).
+
+</ReferenceSubsection>
 
 </ReferenceSection>
 
 <ReferenceSection id="address" title="Address">
 
-Content coming in a later ticket.
+### What it is
+
+A Taproot address (`bc1p…`) encodes the **output key** that actually appears on-chain. The lab
+shows the BIP-86 receive address at `m/86'/0'/0'/0/0`.
+
+### Goes in
+
+Card 4's account **xpub**. Child derivation at `0/0` is public, so this Card needs no private key.
+
+### Transformation
+
+1. Derive receive chain `0`, then address index `0`, from the account xpub.
+2. Take the compressed public key, then the x-only **internal key** `P`.
+3. Compute `t = TapTweak(P)` and `Q = P + t·G`.
+4. Lock with `OP_1 <Q>` and encode `Q` as bech32m.
+
+### Comes out
+
+The `bc1p…` address and the 32-byte output key. Card 6 does **not** consume the address; it uses
+the account xpub and fingerprint.
+
+<TestVector
+  name={abandonAddressVector.name}
+  input={abandonAddressVector.input}
+  expected={abandonAddressVector.expected}
+/>
+
+<ReferenceSubsection id="address-child-key" title="Public child 0/0">
+
+BIP-32 **CKDpub** derives a non-hardened child from a parent public key and chain code. From the
+account xpub the lab takes index `0` (receive chain) and then index `0` (first address). Hardened
+steps already happened on Card 4, so this walk needs only public data.
+
+</ReferenceSubsection>
+
+<ReferenceSubsection id="address-internal-key" title="Internal key and even-Y parity">
+
+Schnorr signatures (BIP-340) use a 32-byte **x-only** public key. Every x coordinate has two
+points, even y and odd y. BIP-340 fixes y to even, so the address carries only x. If the derived
+compressed key has odd y (`0x03`), the lab still lifts the same x as even y (`0x02`) before the
+tweak. The minimum Schnorr idea: a signature proves knowledge of the discrete log of that even-Y
+point, without sending a separate parity bit.
+
+</ReferenceSubsection>
+
+<ReferenceSubsection id="address-tweak" title="Taproot tweak">
+
+Every Taproot output can be spent by **key-path** (one Schnorr signature with the tweaked key) or
+by **script-path** (reveal one leaf of a script tree). **MAST** hashes those scripts into a Merkle
+root that tweaks `P` into `Q`. BIP-86 commits to **no script tree**, so
+`t = TapTweak(P)` and `Q = P + t·G`. This lab never builds a script-path spend.
+
+<TestVector
+  name={abandonAddressTweakVector.name}
+  input={abandonAddressTweakVector.input}
+  expected={abandonAddressTweakVector.expected}
+/>
+
+Walk the production tweak on the [taproot-tweak build page](/reference/build/taproot-tweak).
+
+</ReferenceSubsection>
+
+<ReferenceSubsection id="address-bech32m" title="Bech32m encoding">
+
+Witness version **1** uses **bech32m** (BIP-350), not classic bech32. The encoder writes hrp `bc`,
+version `1`, the 5-bit groups of `Q`, and a six-character checksum, producing `bc1p…`.
+
+The [bech32m build page](/reference/build/bech32m) runs the same encoder.
+
+</ReferenceSubsection>
 
 </ReferenceSection>
 
 <ReferenceSection id="descriptor" title="Descriptor">
 
-Content coming in a later ticket.
+### What it is
+
+An output descriptor is one importable string that tells a wallet **which script type**, **which
+keys**, and **which derivation path** to use. This lab builds the BIP-86 receive descriptor
+`tr([fp/86h/0h/0h]xpub…/0/*)#checksum`.
+
+### Goes in
+
+Card 4's master fingerprint and account xpub. The Descriptor does not use the Address.
+
+### Transformation
+
+1. Write the key origin `[fp/86h/0h/0h]`.
+2. Place the account xpub inside `tr(…/0/*)`.
+3. Compute the eight-character BIP-380 checksum and append `#checksum`.
+
+### Comes out
+
+The full descriptor a watch-only wallet can import.
+
+<TestVector
+  name={abandonDescriptorVector.name}
+  input={abandonDescriptorVector.input}
+  expected={abandonDescriptorVector.expected}
+/>
+
+<ReferenceSubsection id="descriptor-key-origin" title="Key origin">
+
+The origin `[73c5da0a/86h/0h/0h]` records which master key and which hardened path produced the
+account xpub. Wallets use it to label the imported account. An apostrophe `'` and the letter `h`
+both mark hardened steps: `86'/0'/0'` is the same path as `86h/0h/0h`.
+
+</ReferenceSubsection>
+
+<ReferenceSubsection id="descriptor-script" title="tr(...) and why a bare xpub fails">
+
+An xpub alone never says whether to derive Legacy, Nested SegWit, Native SegWit, or Taproot
+scripts, or which origin produced it. The `tr(KEY/0/*)` template fixes the script type to Taproot
+and the receive-chain wildcard. BIP-389 multi-path notation can bundle receive and change as
+`/<0;1>/*`; this lab shows only `/0/*`.
+
+</ReferenceSubsection>
+
+<ReferenceSubsection id="descriptor-checksum" title="BIP-380 checksum">
+
+The trailing eight characters after `#` catch typos before import. The checksum expands the script
+characters, runs a polymod, and maps the result into the bech32 charset.
+
+The [descriptor-checksum build page](/reference/build/descriptor-checksum) runs the same function.
+
+</ReferenceSubsection>
+
+<ReferenceSubsection id="descriptor-watch-only" title="Watch-only use">
+
+A Taproot descriptor contains public keys and derivation metadata only. A watch-only wallet can
+monitor balances and build unsigned transactions without holding private keys.
+
+</ReferenceSubsection>
 
 </ReferenceSection>
 

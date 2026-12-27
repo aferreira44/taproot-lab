@@ -44,7 +44,7 @@ test.describe("avalanche highlighting", () => {
       .getByLabel(/hex entropy/i)
       .fill("00000000000000000000000000000000");
 
-    await page.getByLabel(/passphrase/i).fill("extra");
+    await page.getByLabel(/passphrase \(optional bip-39 extension\)/i).fill("extra");
 
     await expect(
       page.getByTestId("pipeline-card-entropy").getByTestId("card-avalanche-skipped"),

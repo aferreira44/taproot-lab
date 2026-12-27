@@ -1,6 +1,9 @@
 import { secp256k1 } from "@noble/curves/secp256k1.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 
+import { bytesToHex } from "./bytes";
+import type { CryptoTraceResult, CryptoTraceRow } from "./trace";
+
 const CURVE_ORDER =
   0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n;
 
@@ -15,7 +18,10 @@ export function taggedHash(tag: string, message: Uint8Array): Uint8Array {
 }
 
 /** BIP-341 TapTweak for key-path-only outputs (empty script tree). */
-export function tapTweakHash(internalXOnly: Uint8Array, merkleRoot?: Uint8Array): Uint8Array {
+export function tapTweakHash(
+  internalXOnly: Uint8Array,
+  merkleRoot?: Uint8Array,
+): Uint8Array {
   if (internalXOnly.length !== 32) {
     throw new Error("Internal key must be 32-byte x-only");
   }
@@ -26,10 +32,6 @@ export function tapTweakHash(internalXOnly: Uint8Array, merkleRoot?: Uint8Array)
     return taggedHash("TapTweak", combined);
   }
   return taggedHash("TapTweak", internalXOnly);
-}
-
-function bytesToHex(bytes: Uint8Array): string {
-  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 function bytesToNumberBE(bytes: Uint8Array): bigint {
@@ -50,23 +52,17 @@ function numberToBytesBE(num: bigint, length: number): Uint8Array {
   return out;
 }
 
-function negatePrivateKey(priv: Uint8Array): Uint8Array {
-  const n = bytesToNumberBE(priv);
-  return numberToBytesBE(CURVE_ORDER - n, 32);
-}
-
-/** BIP-340 x-only internal key from secp256k1 secret key (even Y). */
-export function internalKeyFromPrivateKey(privateKey: Uint8Array): {
-  privateKey: Uint8Array;
-  xOnly: Uint8Array;
-} {
-  let priv = privateKey;
-  let pub = secp256k1.getPublicKey(priv, true);
-  if (pub[0] === 0x03) {
-    priv = negatePrivateKey(priv);
-    pub = secp256k1.getPublicKey(priv, true);
+/** x-only key from a 33-byte compressed secp256k1 public key. */
+export function xOnlyFromCompressedPublicKey(
+  compressed: Uint8Array,
+): Uint8Array {
+  if (
+    compressed.length !== 33 ||
+    (compressed[0] !== 0x02 && compressed[0] !== 0x03)
+  ) {
+    throw new Error("Expected compressed secp256k1 public key");
   }
-  return { privateKey: priv, xOnly: pub.slice(1) };
+  return compressed.slice(1);
 }
 
 export type TaprootTweakResult = {
@@ -75,12 +71,10 @@ export type TaprootTweakResult = {
   outputXOnly: Uint8Array;
 };
 
-/** Key-path Taproot tweak (BIP-341 / BIP-86 empty script tree). */
-export function tweakKeyPathPrivateKey(
-  privateKey: Uint8Array,
+function tweakFromInternalXOnly(
+  internalXOnly: Uint8Array,
   merkleRoot?: Uint8Array,
 ): TaprootTweakResult {
-  const { xOnly: internalXOnly } = internalKeyFromPrivateKey(privateKey);
   const tweak = tapTweakHash(internalXOnly, merkleRoot);
   const tweakScalar = bytesToNumberBE(tweak);
   if (tweakScalar >= CURVE_ORDER) {
@@ -89,7 +83,9 @@ export function tweakKeyPathPrivateKey(
   const internalPoint = secp256k1.Point.fromHex(
     `02${bytesToHex(internalXOnly)}`,
   );
-  const outputPoint = internalPoint.add(secp256k1.Point.BASE.multiply(tweakScalar));
+  const outputPoint = internalPoint.add(
+    secp256k1.Point.BASE.multiply(tweakScalar),
+  );
   const outputXOnly = numberToBytesBE(outputPoint.x, 32);
 
   return {
@@ -97,4 +93,62 @@ export function tweakKeyPathPrivateKey(
     tweak,
     outputXOnly,
   };
+}
+
+/**
+ * Key-path Taproot tweak from a compressed public key (BIP-341 / BIP-86).
+ * Lifts the x-only key to even Y, then Q = P + t·G.
+ */
+export function tweakKeyPathPublicKey(
+  compressedPublicKey: Uint8Array,
+  merkleRoot?: Uint8Array,
+): TaprootTweakResult {
+  return tweakFromInternalXOnly(
+    xOnlyFromCompressedPublicKey(compressedPublicKey),
+    merkleRoot,
+  );
+}
+
+export function tweakKeyPathPublicKeyWithTrace(
+  compressedPublicKey: Uint8Array,
+  merkleRoot?: Uint8Array,
+): CryptoTraceResult<TaprootTweakResult> {
+  const result = tweakKeyPathPublicKey(compressedPublicKey, merkleRoot);
+  const yParity = compressedPublicKey[0] === 0x03 ? "odd" : "even";
+  const trace: CryptoTraceRow[] = [
+    {
+      title: "Internal key (x-only)",
+      description:
+        "Drop the 0x02/0x03 prefix. BIP-340 treats the key as the even-Y lift of this x coordinate.",
+      operation: "x-only",
+      inputs: {
+        compressedPubKey: bytesToHex(compressedPublicKey),
+        yParity,
+      },
+      output: { internalKey: bytesToHex(result.internalXOnly) },
+      learnMoreHref: "/reference#address-internal-key",
+    },
+    {
+      title: "TapTweak tagged hash",
+      description:
+        "BIP-86 hashes only the internal key because the script tree is empty.",
+      operation: "TapTweak",
+      inputs: { internalKey: bytesToHex(result.internalXOnly) },
+      output: { tweak: bytesToHex(result.tweak) },
+      learnMoreHref: "/reference#address-tweak",
+    },
+    {
+      title: "Output key Q = P + t·G",
+      description:
+        "Add the tweak point to the even-Y internal key and keep the x coordinate.",
+      operation: "secp256k1 add",
+      inputs: {
+        internalKey: bytesToHex(result.internalXOnly),
+        tweak: bytesToHex(result.tweak),
+      },
+      output: { outputKey: bytesToHex(result.outputXOnly) },
+      learnMoreHref: "/reference#address-tweak",
+    },
+  ];
+  return { result, trace };
 }

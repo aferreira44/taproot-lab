@@ -14,7 +14,7 @@ describe("BIP-86 end-to-end pipeline slice", () => {
   it("derives the official abandon-mnemonic Taproot receive address", () => {
     const seed = mnemonicToSeedBytes(ABANDON_MNEMONIC, "");
     const account = deriveAccountKeyFromSeed(seed);
-    const addressMaterial = deriveTaprootReceiveAddress(account.accountXprv);
+    const addressMaterial = deriveTaprootReceiveAddress(account.accountXpub);
 
     expect(addressMaterial.address).toBe(BIP86_ADDRESS);
     expect(addressMaterial.outputKeyHex).toHaveLength(64);

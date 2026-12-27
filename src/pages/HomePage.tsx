@@ -3,20 +3,16 @@ import { useMemo } from "react";
 import { DerivationPathReadonly } from "@/components/controls/DerivationPathReadonly";
 import { EntropyControls } from "@/components/controls/EntropyControls";
 import { PassphraseControl } from "@/components/controls/PassphraseControl";
-import { AccountKeySteps } from "@/components/pipeline/AccountKeySteps";
+import { addressBuildLinks } from "@/components/pipeline/AddressSteps";
 import {
-  AddressSteps,
-  addressBuildLinks,
-} from "@/components/pipeline/AddressSteps";
-import {
-  DescriptorSteps,
+  accountBuildLinks,
   descriptorBuildLinks,
 } from "@/components/pipeline/DescriptorSteps";
 import { PipelineCard } from "@/components/pipeline/PipelineCard";
 import { TraceSteps } from "@/components/pipeline/TraceSteps";
 import { PipelineConnector } from "@/components/pipeline/PipelineConnector";
-import { deriveAccountKeyFromSeed } from "@/crypto/account";
-import { deriveTaprootReceiveAddress } from "@/crypto/taproot-address";
+import { deriveAccountKeyFromSeedWithTrace } from "@/crypto/account";
+import { deriveTaprootReceiveAddressWithTrace } from "@/crypto/taproot-address";
 import {
   accountCodeSource,
   descriptorChecksumCodeSource,
@@ -25,9 +21,9 @@ import {
   mnemonicCodeSource,
   seedCodeSource,
 } from "@/crypto/code-sources";
-import { bip86TaprootReceiveDescriptor } from "@/crypto/descriptor-checksum";
+import { bip86TaprootReceiveDescriptorWithTrace } from "@/crypto/descriptor-checksum";
 import {
-  mnemonicToSeedBytes,
+  mnemonicToSeedWithTrace,
   seedToHex,
   seedUsesPassphrase,
 } from "@/crypto/seed";
@@ -102,28 +98,36 @@ export function HomePage() {
     [entropy],
   );
 
-  const seed = useMemo(() => {
+  const seedTrace = useMemo(() => {
     if (!entropy || !mnemonic) return null;
-    return mnemonicToSeedBytes(mnemonic, passphrase);
+    return mnemonicToSeedWithTrace(mnemonic, passphrase);
   }, [entropy, mnemonic, passphrase]);
+
+  const seed = seedTrace?.result ?? null;
 
   const seedHex = seed ? seedToHex(seed) : "";
   const passphraseActive = seedUsesPassphrase(passphrase);
 
-  const account = useMemo(() => {
+  const accountTrace = useMemo(() => {
     if (!seed) return null;
-    return deriveAccountKeyFromSeed(seed);
+    return deriveAccountKeyFromSeedWithTrace(seed);
   }, [seed]);
 
-  const receiveAddress = useMemo(() => {
+  const account = accountTrace?.result ?? null;
+
+  const addressTrace = useMemo(() => {
     if (!account) return null;
-    return deriveTaprootReceiveAddress(account.accountXprv);
+    return deriveTaprootReceiveAddressWithTrace(account.accountXpub);
   }, [account]);
 
-  const descriptor = useMemo(() => {
+  const receiveAddress = addressTrace?.result ?? null;
+
+  const descriptorTrace = useMemo(() => {
     if (!account) return null;
-    return bip86TaprootReceiveDescriptor(account);
+    return bip86TaprootReceiveDescriptorWithTrace(account);
   }, [account]);
+
+  const descriptor = descriptorTrace?.result ?? null;
 
   const avalancheCards = useMemo((): AvalancheCardConfig[] => {
     if (!entropy) {
@@ -286,7 +290,7 @@ export function HomePage() {
             cardId="seed"
             title="3. Seed"
             badge={passphraseActive ? "passphrase" : "no passphrase"}
-            whyHref={routes.guideTaproot}
+            whyHref={`${routes.reference}#seed`}
             primaryValues={[
               { label: "Seed (hex)", value: seedHex, copyValue: seedHex },
               {
@@ -296,34 +300,7 @@ export function HomePage() {
               },
             ]}
             stepsContent={
-              <div className="flex flex-col gap-2 text-xs">
-                <p>
-                  <span className="text-muted-foreground font-medium">
-                    PBKDF2-HMAC-SHA512
-                  </span>{" "}
-                  with salt{" "}
-                  <code className="font-mono">
-                    &quot;mnemonic&quot; concatenated with the passphrase
-                  </code>{" "}
-                  (UTF-8 NFKD), 2048 rounds.
-                </p>
-                <p>
-                  <span className="text-muted-foreground font-medium">
-                    Mnemonic:
-                  </span>{" "}
-                  <span className="font-mono">{mnemonic}</span>
-                </p>
-                <p>
-                  <span className="text-muted-foreground font-medium">
-                    Passphrase:
-                  </span>{" "}
-                  {passphraseActive ? (
-                    <span className="font-mono">{passphrase}</span>
-                  ) : (
-                    <span className="text-muted-foreground">(empty)</span>
-                  )}
-                </p>
-              </div>
+              seedTrace ? <TraceSteps rows={seedTrace.trace} /> : null
             }
             codeSource={seedCodeSource}
             valueHighlights={cardStates.seed?.highlights}
@@ -338,7 +315,7 @@ export function HomePage() {
                 cardId="account-key"
                 title="4. Account key"
                 badge="BIP-86"
-                whyHref={routes.guideDescriptors}
+                whyHref={`${routes.reference}#account-key`}
                 primaryValues={[
                   {
                     label: "Account xpub",
@@ -351,10 +328,13 @@ export function HomePage() {
                     copyValue: account.masterFingerprint,
                   },
                 ]}
-                stepsContent={<AccountKeySteps account={account} />}
+                stepsContent={
+                  accountTrace ? <TraceSteps rows={accountTrace.trace} /> : null
+                }
                 codeSource={accountCodeSource}
                 valueHighlights={cardStates["account-key"]?.highlights}
                 skipped={cardStates["account-key"]?.skipped}
+                buildLinks={accountBuildLinks}
               />
 
               {receiveAddress ? (
@@ -365,7 +345,7 @@ export function HomePage() {
                     cardId="address"
                     title="5. Address"
                     badge="Bech32m · P2TR"
-                    whyHref={routes.guideTaproot}
+                    whyHref={`${routes.reference}#address`}
                     primaryValues={[
                       {
                         label: "Taproot address",
@@ -378,7 +358,11 @@ export function HomePage() {
                         copyValue: receiveAddress.outputKeyHex,
                       },
                     ]}
-                    stepsContent={<AddressSteps address={receiveAddress} />}
+                    stepsContent={
+                      addressTrace ? (
+                        <TraceSteps rows={addressTrace.trace} />
+                      ) : null
+                    }
                     codeSource={taprootAddressCodeSource}
                     valueHighlights={cardStates.address?.highlights}
                     skipped={cardStates.address?.skipped}
@@ -393,7 +377,7 @@ export function HomePage() {
                         cardId="descriptor"
                         title="6. Descriptor"
                         badge="BIP-380 · Watch-only"
-                        whyHref={routes.guideDescriptors}
+                        whyHref={`${routes.reference}#descriptor`}
                         primaryValues={[
                           {
                             label: "Descriptor",
@@ -407,10 +391,9 @@ export function HomePage() {
                           },
                         ]}
                         stepsContent={
-                          <DescriptorSteps
-                            descriptor={descriptor}
-                            masterFingerprint={account.masterFingerprint}
-                          />
+                          descriptorTrace ? (
+                            <TraceSteps rows={descriptorTrace.trace} />
+                          ) : null
                         }
                         codeSource={descriptorChecksumCodeSource}
                         valueHighlights={cardStates.descriptor?.highlights}

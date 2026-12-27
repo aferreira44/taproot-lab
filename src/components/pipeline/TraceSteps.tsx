@@ -70,31 +70,49 @@ function TraceFieldList({
   );
 }
 
+function TraceStepRow({ row, index }: { row: CryptoTraceRow; index: number }) {
+  const [revealed, setRevealed] = useState(!row.revealSensitive);
+  const hideOutput = row.revealSensitive && !revealed;
+
+  return (
+    <li key={`${row.title}-${index}`} className="space-y-2">
+      <p className="text-xs font-semibold">{row.title}</p>
+      <p className="text-muted-foreground text-xs leading-relaxed">{row.description}</p>
+      <p className="text-xs">
+        <span className="text-muted-foreground font-medium">Operation: </span>
+        <code className="font-mono">{row.operation}</code>
+      </p>
+      <TraceFieldList label="Inputs" fields={row.inputs} />
+      {hideOutput ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-muted-foreground text-xs">Hidden — reveal to inspect the extended private key.</p>
+          <Button type="button" variant="secondary" size="sm" onClick={() => setRevealed(true)}>
+            Reveal
+          </Button>
+        </div>
+      ) : (
+        <TraceFieldList label="Output" fields={row.output} />
+      )}
+      {row.learnMoreHref ? (
+        <Link
+          to={row.learnMoreHref}
+          className={cn(
+            focusRingClass,
+            "text-secondary inline-block text-xs font-medium hover:underline",
+          )}
+        >
+          Learn more
+        </Link>
+      ) : null}
+    </li>
+  );
+}
+
 export function TraceSteps({ rows }: TraceStepsProps) {
   return (
     <ol className="list-decimal space-y-4 pl-4">
       {rows.map((row, index) => (
-        <li key={`${row.title}-${index}`} className="space-y-2">
-          <p className="text-xs font-semibold">{row.title}</p>
-          <p className="text-muted-foreground text-xs leading-relaxed">{row.description}</p>
-          <p className="text-xs">
-            <span className="text-muted-foreground font-medium">Operation: </span>
-            <code className="font-mono">{row.operation}</code>
-          </p>
-          <TraceFieldList label="Inputs" fields={row.inputs} />
-          <TraceFieldList label="Output" fields={row.output} />
-          {row.learnMoreHref ? (
-            <Link
-              to={row.learnMoreHref}
-              className={cn(
-                focusRingClass,
-                "text-secondary inline-block text-xs font-medium hover:underline",
-              )}
-            >
-              Learn more
-            </Link>
-          ) : null}
-        </li>
+        <TraceStepRow key={`${row.title}-${index}`} row={row} index={index} />
       ))}
     </ol>
   );

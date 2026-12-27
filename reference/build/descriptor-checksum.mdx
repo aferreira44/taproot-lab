@@ -3,6 +3,7 @@ import {
   descriptorChecksum,
   descriptorChecksumBuildCodeSource,
   descriptorChecksumValid,
+  descriptorChecksumWithTrace,
 } from "crypto";
 
 export const bip380TrVector = {
@@ -67,6 +68,16 @@ Descriptor card displays.
 />
 
 <RunnableCode
+  title="Trace: descriptorChecksumWithTrace"
+  source={`import { descriptorChecksumWithTrace } from "crypto";
+
+descriptorChecksumWithTrace(script);`}
+run={() =>
+JSON.stringify(descriptorChecksumWithTrace(bip380TrVector.input.script), null, 2)
+}
+/>
+
+<RunnableCode
   title="Validate a full descriptor with checksum"
   source={`import { descriptorChecksumValid } from "crypto";
 
@@ -75,9 +86,9 @@ descriptorChecksumValid(script + "#" + checksum);`}
     String(
       descriptorChecksumValid(
         `${bip380TrVector.input.script}#${bip380TrVector.expected.checksum}`,
-      ),
-    )
-  }
+),
+)
+}
 />
 
 </GuideArticle>

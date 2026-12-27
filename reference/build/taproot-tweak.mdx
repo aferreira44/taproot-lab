@@ -4,6 +4,7 @@ import {
   hexToBytes,
   taprootTweakBuildCodeSource,
   tapTweakHash,
+  tweakKeyPathPublicKeyWithTrace,
 } from "crypto";
 
 export const abandonReceiveTweak = {
@@ -11,6 +12,8 @@ export const abandonReceiveTweak = {
   input: {
     internalKey:
       "cc8a4bc64d897bddc5fbc2f670f7a8ba0b386779106cf1223c6fc5d7cd6fc115",
+    compressedPubKey:
+      "03cc8a4bc64d897bddc5fbc2f670f7a8ba0b386779106cf1223c6fc5d7cd6fc115",
   },
   expected: {
     tweak: "2ca01ed85cf6b6526f73d39a1111cd80333bfdc00ce98992859848a90a6f0258",
@@ -35,9 +38,9 @@ no Merkle root, the message is just **P**. The scalar multiplies the generator a
 produce the x-only output key fed to bech32m.
 
 <Callout title="Even-Y internal key">
-  Before tweaking, the signer normalizes the derived private key so the internal
-  pubkey has even y. That x-only **P** is what you see in the Address card Steps
-  tab.
+  The Address card derives a compressed public key, drops the prefix, and lifts
+  **P** to even y. That x-only key is what you see in the Address card Steps
+  tab. The tweak then computes `Q = P + t·G` from public data only.
 </Callout>
 
 <TestVector
@@ -52,6 +55,28 @@ produce the x-only output key fed to bech32m.
   run={() =>
     bytesToHex(tapTweakHash(hexToBytes(abandonReceiveTweak.input.internalKey)))
   }
+/>
+
+<RunnableCode
+  title="Trace: public-key tweak"
+  source={`import { tweakKeyPathPublicKeyWithTrace } from "crypto";
+
+tweakKeyPathPublicKeyWithTrace(compressedPublicKey);`}
+  run={() => {
+    const traced = tweakKeyPathPublicKeyWithTrace(
+      hexToBytes(abandonReceiveTweak.input.compressedPubKey),
+    );
+    return JSON.stringify(
+      {
+        internalKey: bytesToHex(traced.result.internalXOnly),
+        tweak: bytesToHex(traced.result.tweak),
+        outputKey: bytesToHex(traced.result.outputXOnly),
+        trace: traced.trace,
+      },
+      null,
+      2,
+    );
+  }}
 />
 
 </GuideArticle>

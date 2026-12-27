@@ -2,7 +2,7 @@ import { Callout, GuideArticle, RunnableCode, TestVector } from "reference-kit";
 import {
   bech32mBuildCodeSource,
   encodeSegwitAddress,
-  encodeTaprootAddress,
+  encodeTaprootAddressWithTrace,
   hexToBytes,
 } from "crypto";
 
@@ -48,14 +48,17 @@ SegWit v1 carries a 32-byte x-only pubkey as the witness program. The encoder co
 />
 
 <RunnableCode
-  title="Shortcut: encodeTaprootAddress"
-  source={`// From bech32m.ts — convenience wrapper used by the Address card.
-import { encodeTaprootAddress } from "crypto";
+  title="Trace: encodeTaprootAddressWithTrace"
+  source={`import { encodeTaprootAddressWithTrace } from "crypto";
 
-encodeTaprootAddress(outputXOnly);`}
-  run={() =>
-    encodeTaprootAddress(hexToBytes(bip350TaprootAddress.input.program))
-  }
+encodeTaprootAddressWithTrace(outputXOnly);`}
+run={() =>
+JSON.stringify(
+encodeTaprootAddressWithTrace(hexToBytes(bip350TaprootAddress.input.program)),
+null,
+2,
+)
+}
 />
 
 </GuideArticle>

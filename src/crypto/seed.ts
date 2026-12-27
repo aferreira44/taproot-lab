@@ -1,7 +1,9 @@
-import { mnemonicToSeedSync } from "@scure/bip39";
+import { mnemonicToSeedWithTrace } from "crypto/seed";
+
+export { mnemonicToSeedWithTrace } from "crypto/seed";
 
 export function mnemonicToSeedBytes(mnemonic: string, passphrase: string): Uint8Array {
-  return mnemonicToSeedSync(mnemonic, passphrase);
+  return mnemonicToSeedWithTrace(mnemonic, passphrase).result;
 }
 
 export function seedToHex(seed: Uint8Array): string {

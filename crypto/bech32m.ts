@@ -1,3 +1,6 @@
+import { bytesToHex } from "./bytes";
+import type { CryptoTraceResult, CryptoTraceRow } from "./trace";
+
 const CHARSET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
 
 const GENERATOR = [
@@ -114,4 +117,83 @@ export function encodeTaprootAddress(outputXOnly: Uint8Array): string {
     throw new Error("Taproot output key must be 32 bytes");
   }
   return encodeSegwitAddress("bc", 1, outputXOnly);
+}
+
+export type TaprootAddressEncoding = {
+  address: string;
+  hrp: string;
+  witnessVersion: number;
+  fiveBitGroups: number[];
+  checksum: string;
+  scriptPubKeyHex: string;
+};
+
+/** P2TR scriptPubKey: OP_1 (0x51) PUSH32 (0x20) followed by the 32-byte output key. */
+export function taprootScriptPubKey(outputXOnly: Uint8Array): Uint8Array {
+  if (outputXOnly.length !== 32) {
+    throw new Error("Taproot output key must be 32 bytes");
+  }
+  const script = new Uint8Array(34);
+  script[0] = 0x51;
+  script[1] = 0x20;
+  script.set(outputXOnly, 2);
+  return script;
+}
+
+// --- code tab: composing functions (collapsed in the app UI) ---
+
+/** Encode a Taproot address and return the bech32m intermediates used by Card 5. */
+export function encodeTaprootAddressWithTrace(
+  outputXOnly: Uint8Array,
+): CryptoTraceResult<TaprootAddressEncoding> {
+  if (outputXOnly.length !== 32) {
+    throw new Error("Taproot output key must be 32 bytes");
+  }
+  const hrp = "bc";
+  const witnessVersion = 1;
+  const fiveBitGroups = convertBits(outputXOnly, 8, 5, true);
+  if (!fiveBitGroups) {
+    throw new Error("Failed to convert witness program to 5-bit groups");
+  }
+  const combined = [witnessVersion].concat(fiveBitGroups);
+  const checksum = createChecksum(hrp, combined);
+  const address = encodeTaprootAddress(outputXOnly);
+  const scriptPubKeyHex = bytesToHex(taprootScriptPubKey(outputXOnly));
+
+  const result: TaprootAddressEncoding = {
+    address,
+    hrp,
+    witnessVersion,
+    fiveBitGroups,
+    checksum,
+    scriptPubKeyHex,
+  };
+
+  const trace: CryptoTraceRow[] = [
+    {
+      title: "scriptPubKey OP_1 <Q>",
+      description:
+        "A Taproot output locks coins to witness version 1 and the 32-byte output key.",
+      operation: "scriptPubKey",
+      inputs: { outputKey: bytesToHex(outputXOnly) },
+      output: { scriptPubKey: scriptPubKeyHex },
+      learnMoreHref: "/reference#address-bech32m",
+    },
+    {
+      title: "bech32m encoding",
+      description:
+        "Mainnet hrp bc, witness version 1, 5-bit groups of Q, and a six-character bech32m checksum.",
+      operation: "bech32m",
+      inputs: {
+        hrp,
+        witnessVersion: String(witnessVersion),
+        fiveBitGroups: fiveBitGroups.join(" "),
+        checksum,
+      },
+      output: { address },
+      learnMoreHref: "/reference#address-bech32m",
+    },
+  ];
+
+  return { result, trace };
 }
