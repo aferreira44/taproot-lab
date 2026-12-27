@@ -19,6 +19,7 @@ import {
   allZeroEntropyVector,
 } from "crypto/reference-content-vectors";
 import { referenceAnchorVector } from "crypto/reference-anchor-vector";
+import { abandonReferenceDiagrams } from "crypto/reference-section-diagrams";
 
 <GuideArticle>
 
@@ -69,6 +70,12 @@ Your chosen source produces raw bytes: **Random** (browser CSPRNG), **Hex** (you
 **Dice** (digits 1–6 hashed with SHA-256).
 
 ### Transformation
+
+<FlowDiagram
+  id="entropy-transformation"
+  title="Entropy transformation"
+  data={abandonReferenceDiagrams.entropy}
+/>
 
 1. Collect 16 or 32 bytes from the chosen source.
 2. Show those bytes as hex and as a binary bit string.
@@ -130,6 +137,12 @@ Card 1's entropy bytes.
 
 ### Transformation
 
+<FlowDiagram
+  id="mnemonic-transformation"
+  title="Mnemonic transformation"
+  data={abandonReferenceDiagrams.mnemonic}
+/>
+
 SHA-256(entropy) supplies checksum bits; entropy and checksum are split into 11-bit groups; each
 group picks a word by index.
 
@@ -150,6 +163,12 @@ Card 3 (Seed) receives the space-separated words plus an optional passphrase.
 />
 
 <ReferenceSubsection id="mnemonic-checksum" title="Checksum bits">
+
+<FlowDiagram
+  id="mnemonic-checksum"
+  title="Checksum bits"
+  data={abandonReferenceDiagrams.mnemonicChecksum}
+/>
 
 Append the first ENT/32 bits of SHA-256(entropy) to the entropy bits before grouping.
 
@@ -180,6 +199,12 @@ The Seed is 64 bytes derived from the mnemonic and optional passphrase. BIP-39 s
 Card 2's word list plus the optional passphrase.
 
 ### Transformation
+
+<FlowDiagram
+  id="seed-transformation"
+  title="Seed transformation"
+  data={abandonReferenceDiagrams.seed}
+/>
 
 1. Normalize the mnemonic and passphrase to NFKD.
 2. Use salt `"mnemonic"` plus the passphrase.
@@ -225,6 +250,12 @@ The account extended public key (`xpub`) at `m/86'/0'/0'` is what the Address an
 Card 3's 64-byte seed.
 
 ### Transformation
+
+<FlowDiagram
+  id="account-key-transformation"
+  title="Account key transformation"
+  data={abandonReferenceDiagrams.accountKey}
+/>
 
 1. HMAC-SHA512(`"Bitcoin seed"`, seed) yields the master key and chain code.
 2. Derive three hardened children: `86'`, `0'`, `0'`.
@@ -291,6 +322,12 @@ Card 4's account **xpub**. Child derivation at `0/0` is public, so this Card nee
 
 ### Transformation
 
+<FlowDiagram
+  id="address-transformation"
+  title="Address transformation"
+  data={abandonReferenceDiagrams.address}
+/>
+
 1. Derive receive chain `0`, then address index `0`, from the account xpub.
 2. Take the compressed public key, then the x-only **internal key** `P`.
 3. Compute `t = TapTweak(P)` and `Q = P + t·G`.
@@ -332,6 +369,12 @@ by **script-path** (reveal one leaf of a script tree). **MAST** hashes those scr
 root that tweaks `P` into `Q`. BIP-86 commits to **no script tree**, so
 `t = TapTweak(P)` and `Q = P + t·G`. This lab never builds a script-path spend.
 
+<FlowDiagram
+  id="address-tweak"
+  title="Taproot tweak"
+  data={abandonReferenceDiagrams.addressTweak}
+/>
+
 <TestVector
   name={abandonAddressTweakVector.name}
   input={abandonAddressTweakVector.input}
@@ -343,6 +386,12 @@ Walk the production tweak on the [taproot-tweak build page](/reference/build/tap
 </ReferenceSubsection>
 
 <ReferenceSubsection id="address-bech32m" title="Bech32m encoding">
+
+<FlowDiagram
+  id="address-bech32m"
+  title="Bech32m encoding"
+  data={abandonReferenceDiagrams.addressBech32m}
+/>
 
 Witness version **1** uses **bech32m** (BIP-350), not classic bech32. The encoder writes hrp `bc`,
 version `1`, the 5-bit groups of `Q`, and a six-character checksum, producing `bc1p…`.
@@ -366,6 +415,12 @@ keys**, and **which derivation path** to use. This lab builds the BIP-86 receive
 Card 4's master fingerprint and account xpub. The Descriptor does not use the Address.
 
 ### Transformation
+
+<FlowDiagram
+  id="descriptor-transformation"
+  title="Descriptor transformation"
+  data={abandonReferenceDiagrams.descriptor}
+/>
 
 1. Write the key origin `[fp/86h/0h/0h]`.
 2. Place the account xpub inside `tr(…/0/*)`.
