@@ -8,17 +8,33 @@ export {
 export {
   taggedHash,
   tapTweakHash,
-  tweakKeyPathPrivateKey,
-  internalKeyFromPrivateKey,
+  tweakKeyPathPublicKey,
+  tweakKeyPathPublicKeyWithTrace,
+  xOnlyFromCompressedPublicKey,
   type TaprootTweakResult,
 } from "./taproot-tweak";
+export {
+  deriveTaprootReceiveAddressWithTrace,
+  type TaprootAddressMaterial,
+} from "./taproot-address";
+export {
+  encodeTaprootAddressWithTrace,
+  taprootScriptPubKey,
+  type TaprootAddressEncoding,
+} from "./bech32m";
 export {
   appendDescriptorChecksum,
   descriptorChecksum,
   descriptorChecksumValid,
 } from "./descriptor-checksum";
-export { BIP350_BECH32M_VECTORS, BIP86_ABANDON_RECEIVE_TAPROOT } from "./bip350-vectors";
-export { BIP380_CHECKSUM_VECTORS, BIP380_VALID_DESCRIPTORS } from "./bip380-vectors";
+export {
+  BIP350_BECH32M_VECTORS,
+  BIP86_ABANDON_RECEIVE_TAPROOT,
+} from "./bip350-vectors";
+export {
+  BIP380_CHECKSUM_VECTORS,
+  BIP380_VALID_DESCRIPTORS,
+} from "./bip380-vectors";
 export { BIP341_TAGGED_HASH_VECTORS } from "./bip341-vectors";
 export {
   bech32mBuildCodeSource,

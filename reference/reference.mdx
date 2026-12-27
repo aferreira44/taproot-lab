@@ -7,6 +7,8 @@ import {
 } from "reference-kit";
 import {
   abandonAccountKeyVector,
+  abandonAddressTweakVector,
+  abandonAddressVector,
   abandonMnemonicChecksumVector,
   abandonMnemonicWordsVector,
   abandonSeedTrezorVector,
@@ -31,8 +33,8 @@ Step-by-step explanation of the Taproot lab pipeline. Every value below comes fr
 - [Descriptor](#descriptor)
 
 <Callout title="Bits, bytes, and hex">
-  A **bit** is 0 or 1. Eight bits are a **byte**. **Hex** writes each byte as two digits
-  `0`–`9` and `a`–`f` (for example `ff` is 255).
+  A **bit** is 0 or 1. Eight bits are a **byte**. **Hex** writes each byte as
+  two digits `0`–`9` and `a`–`f` (for example `ff` is 255).
 </Callout>
 
 <TestVector
@@ -166,7 +168,9 @@ Any UTF-8 passphrase is valid — including empty. A wrong passphrase is not an 
 The account extended public key (`xpub`) at `m/86'/0'/0'` is what the Address and Descriptor cards derive from. This lab uses **BIP-86** (Taproot key-path only) on Bitcoin mainnet.
 
 <Callout title="Hardened levels">
-  Each `'` in the path is a **hardened** derivation. Hardened children need the parent **private** key, so you cannot recover account funds from the `xpub` alone across an account boundary.
+  Each `'` in the path is a **hardened** derivation. Hardened children need the
+  parent **private** key, so you cannot recover account funds from the `xpub`
+  alone across an account boundary.
 </Callout>
 
 <TestVector
@@ -202,7 +206,76 @@ The full byte-level walkthrough lives on the [BIP-32 build page](/reference/buil
 
 <ReferenceSection id="address" title="Address">
 
-Content coming in a later ticket.
+### What it is
+
+A Taproot address (`bc1p…`) encodes the **output key** that actually appears on-chain. The lab
+shows the BIP-86 receive address at `m/86'/0'/0'/0/0`.
+
+### Goes in
+
+Card 4's account **xpub**. Child derivation at `0/0` is public, so this Card needs no private key.
+
+### Transformation
+
+1. Derive receive chain `0`, then address index `0`, from the account xpub.
+2. Take the compressed public key, then the x-only **internal key** `P`.
+3. Compute `t = TapTweak(P)` and `Q = P + t·G`.
+4. Lock with `OP_1 <Q>` and encode `Q` as bech32m.
+
+### Comes out
+
+The `bc1p…` address and the 32-byte output key. Card 6 does **not** consume the address; it uses
+the account xpub and fingerprint.
+
+<TestVector
+  name={abandonAddressVector.name}
+  input={abandonAddressVector.input}
+  expected={abandonAddressVector.expected}
+/>
+
+<ReferenceSubsection id="address-child-key" title="Public child 0/0">
+
+BIP-32 **CKDpub** derives a non-hardened child from a parent public key and chain code. From the
+account xpub the lab takes index `0` (receive chain) and then index `0` (first address). Hardened
+steps already happened on Card 4, so this walk needs only public data.
+
+</ReferenceSubsection>
+
+<ReferenceSubsection id="address-internal-key" title="Internal key and even-Y parity">
+
+Schnorr signatures (BIP-340) use a 32-byte **x-only** public key. Every x coordinate has two
+points, even y and odd y. BIP-340 fixes y to even, so the address carries only x. If the derived
+compressed key has odd y (`0x03`), the lab still lifts the same x as even y (`0x02`) before the
+tweak. The minimum Schnorr idea: a signature proves knowledge of the discrete log of that even-Y
+point, without sending a separate parity bit.
+
+</ReferenceSubsection>
+
+<ReferenceSubsection id="address-tweak" title="Taproot tweak">
+
+Every Taproot output can be spent by **key-path** (one Schnorr signature with the tweaked key) or
+by **script-path** (reveal one leaf of a script tree). **MAST** hashes those scripts into a Merkle
+root that tweaks `P` into `Q`. BIP-86 commits to **no script tree**, so
+`t = TapTweak(P)` and `Q = P + t·G`. This lab never builds a script-path spend.
+
+<TestVector
+  name={abandonAddressTweakVector.name}
+  input={abandonAddressTweakVector.input}
+  expected={abandonAddressTweakVector.expected}
+/>
+
+Walk the production tweak on the [taproot-tweak build page](/guide/build/taproot-tweak).
+
+</ReferenceSubsection>
+
+<ReferenceSubsection id="address-bech32m" title="Bech32m encoding">
+
+Witness version **1** uses **bech32m** (BIP-350), not classic bech32. The encoder writes hrp `bc`,
+version `1`, the 5-bit groups of `Q`, and a six-character checksum, producing `bc1p…`.
+
+The [bech32m build page](/guide/build/bech32m) runs the same encoder.
+
+</ReferenceSubsection>
 
 </ReferenceSection>
 

@@ -2,7 +2,7 @@ import accountModuleSource from "@/crypto/account.ts?raw";
 import base58ModuleSource from "../../crypto/base58check.ts?raw";
 import bip32ModuleSource from "../../crypto/bip32.ts?raw";
 import seedModuleSource from "../../crypto/seed.ts?raw";
-import taprootAddressModuleSource from "@/crypto/taproot-address.ts?raw";
+import taprootAddressModuleSource from "../../crypto/taproot-address.ts?raw";
 import bech32mModuleSource from "../../crypto/bech32m.ts?raw";
 import bitsModuleSource from "../../crypto/bits.ts?raw";
 import bip39ModuleSource from "../../crypto/bip39.ts?raw";
@@ -49,9 +49,9 @@ export const descriptorChecksumCodeSource = [
 ].join("\n\n");
 export const taprootAddressCodeSource = [
   "// bech32m.ts",
-  bech32mModuleSource,
+  collapseComposingSource(bech32mModuleSource),
   "// taproot-tweak.ts",
   taprootTweakModuleSource,
-  "// taproot-address.ts (pipeline wrapper)",
-  taprootAddressModuleSource,
+  "// taproot-address.ts",
+  collapseComposingSource(taprootAddressModuleSource),
 ].join("\n\n");

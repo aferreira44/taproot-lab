@@ -22,10 +22,17 @@ describe("reference page", () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole("heading", { name: /^reference$/i, level: 1 })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /^entropy$/i })).toHaveAttribute("href", "#entropy");
+    expect(
+      screen.getByRole("heading", { name: /^reference$/i, level: 1 }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^entropy$/i })).toHaveAttribute(
+      "href",
+      "#entropy",
+    );
     expect(screen.getByTestId("reference-section-entropy")).toBeInTheDocument();
-    expect(screen.getByTestId("reference-section-descriptor")).toBeInTheDocument();
-    expect(screen.getByText(witness.address)).toBeInTheDocument();
+    expect(
+      screen.getByTestId("reference-section-descriptor"),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText(witness.address).length).toBeGreaterThan(0);
   });
 });

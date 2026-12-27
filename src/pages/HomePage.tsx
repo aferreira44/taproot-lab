@@ -3,10 +3,7 @@ import { useMemo } from "react";
 import { DerivationPathReadonly } from "@/components/controls/DerivationPathReadonly";
 import { EntropyControls } from "@/components/controls/EntropyControls";
 import { PassphraseControl } from "@/components/controls/PassphraseControl";
-import {
-  AddressSteps,
-  addressBuildLinks,
-} from "@/components/pipeline/AddressSteps";
+import { addressBuildLinks } from "@/components/pipeline/AddressSteps";
 import {
   DescriptorSteps,
   descriptorBuildLinks,
@@ -15,7 +12,7 @@ import { PipelineCard } from "@/components/pipeline/PipelineCard";
 import { TraceSteps } from "@/components/pipeline/TraceSteps";
 import { PipelineConnector } from "@/components/pipeline/PipelineConnector";
 import { deriveAccountKeyFromSeedWithTrace } from "@/crypto/account";
-import { deriveTaprootReceiveAddress } from "@/crypto/taproot-address";
+import { deriveTaprootReceiveAddressWithTrace } from "@/crypto/taproot-address";
 import {
   accountCodeSource,
   descriptorChecksumCodeSource,
@@ -118,10 +115,12 @@ export function HomePage() {
 
   const account = accountTrace?.result ?? null;
 
-  const receiveAddress = useMemo(() => {
+  const addressTrace = useMemo(() => {
     if (!account) return null;
-    return deriveTaprootReceiveAddress(account.accountXprv);
+    return deriveTaprootReceiveAddressWithTrace(account.accountXpub);
   }, [account]);
+
+  const receiveAddress = addressTrace?.result ?? null;
 
   const descriptor = useMemo(() => {
     if (!account) return null;
@@ -298,7 +297,9 @@ export function HomePage() {
                 copyValue: passphraseActive ? "enabled" : "none",
               },
             ]}
-            stepsContent={seedTrace ? <TraceSteps rows={seedTrace.trace} /> : null}
+            stepsContent={
+              seedTrace ? <TraceSteps rows={seedTrace.trace} /> : null
+            }
             codeSource={seedCodeSource}
             valueHighlights={cardStates.seed?.highlights}
             skipped={cardStates.seed?.skipped}
@@ -341,7 +342,7 @@ export function HomePage() {
                     cardId="address"
                     title="5. Address"
                     badge="Bech32m · P2TR"
-                    whyHref={routes.guideTaproot}
+                    whyHref={`${routes.reference}#address`}
                     primaryValues={[
                       {
                         label: "Taproot address",
@@ -354,7 +355,11 @@ export function HomePage() {
                         copyValue: receiveAddress.outputKeyHex,
                       },
                     ]}
-                    stepsContent={<AddressSteps address={receiveAddress} />}
+                    stepsContent={
+                      addressTrace ? (
+                        <TraceSteps rows={addressTrace.trace} />
+                      ) : null
+                    }
                     codeSource={taprootAddressCodeSource}
                     valueHighlights={cardStates.address?.highlights}
                     skipped={cardStates.address?.skipped}

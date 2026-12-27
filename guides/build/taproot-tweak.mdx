@@ -35,9 +35,9 @@ no Merkle root, the message is just **P**. The scalar multiplies the generator a
 produce the x-only output key fed to bech32m.
 
 <Callout title="Even-Y internal key">
-  Before tweaking, the signer normalizes the derived private key so the internal
-  pubkey has even y. That x-only **P** is what you see in the Address card Steps
-  tab.
+  The Address card derives a compressed public key, drops the prefix, and lifts
+  **P** to even y. That x-only key is what you see in the Address card Steps
+  tab. The tweak then computes `Q = P + t·G` from public data only.
 </Callout>
 
 <TestVector

@@ -3,6 +3,7 @@ import { entropyToMnemonicWithTrace, mnemonicCoreFromEntropy } from "./bip39";
 import { bytesToHex, hexToBytes } from "./bytes";
 import { entropyDisplayWithTrace } from "./entropy-trace";
 import { mnemonicToSeedWithTrace } from "./seed";
+import { deriveTaprootReceiveAddressWithTrace } from "./taproot-address";
 
 const ALL_ZERO_ENTROPY = hexToBytes("00000000000000000000000000000000");
 const ABANDON_ENTROPY = ALL_ZERO_ENTROPY;
@@ -10,7 +11,9 @@ const ABANDON_ENTROPY = ALL_ZERO_ENTROPY;
 const abandonMnemonic = mnemonicCoreFromEntropy(ABANDON_ENTROPY);
 const abandonDisplay = entropyDisplayWithTrace(ABANDON_ENTROPY);
 const abandonMnemonicTrace = entropyToMnemonicWithTrace(ABANDON_ENTROPY);
-const checksumRow = abandonMnemonicTrace.trace.find((row) => row.title === "Checksum bits");
+const checksumRow = abandonMnemonicTrace.trace.find(
+  (row) => row.title === "Checksum bits",
+);
 
 export const allZeroEntropyVector = {
   name: "All-zero 128-bit entropy (predictable)",
@@ -65,5 +68,31 @@ export const abandonAccountKeyVector = {
   expected: {
     masterFingerprint: abandonAccount.result.masterFingerprint,
     accountXpub: abandonAccount.result.accountXpub,
+  },
+};
+
+const abandonAddress = deriveTaprootReceiveAddressWithTrace(
+  abandonAccount.result.accountXpub,
+);
+
+export const abandonAddressVector = {
+  name: "BIP-86 receive address for abandon…about",
+  input: {
+    path: "m/86'/0'/0'/0/0",
+    accountXpub: abandonAccount.result.accountXpub,
+  },
+  expected: {
+    internalKey: abandonAddress.result.internalKeyHex,
+    outputKey: abandonAddress.result.outputKeyHex,
+    address: abandonAddress.result.address,
+  },
+};
+
+export const abandonAddressTweakVector = {
+  name: "BIP-86 TapTweak for abandon…about receive key",
+  input: { internalKey: abandonAddress.result.internalKeyHex },
+  expected: {
+    tweak: abandonAddress.result.tweakHex,
+    outputKey: abandonAddress.result.outputKeyHex,
   },
 };

@@ -3,7 +3,7 @@ import { hmac } from "@noble/hashes/hmac.js";
 import { ripemd160 } from "@noble/hashes/legacy.js";
 import { sha256, sha512 } from "@noble/hashes/sha2.js";
 
-import { base58CheckEncode } from "./base58check";
+import { base58CheckDecode, base58CheckEncode } from "./base58check";
 import { bytesToHex, hexToBytes } from "./bytes";
 import type { CryptoTraceResult, CryptoTraceRow } from "./trace";
 
@@ -65,8 +65,8 @@ function compressedPublicKey(privateKey: Uint8Array): Uint8Array {
 export function keyFingerprint(compressedPubKey: Uint8Array): number {
   const hash = ripemd160(sha256(compressedPubKey));
   return (
-    (hash[0]! << 24) | (hash[1]! << 16) | (hash[2]! << 8) | hash[3]!
-  ) >>> 0;
+    ((hash[0]! << 24) | (hash[1]! << 16) | (hash[2]! << 8) | hash[3]!) >>> 0
+  );
 }
 
 function parsePath(path: string): number[] {
@@ -131,7 +131,8 @@ export function deriveChildPrivate(
 
   const hash = hmacSha512(parent.chainCode, data);
   const childKeyNum =
-    (bytesToNumberBE(hash.subarray(0, 32)) + bytesToNumberBE(parent.privateKey)) %
+    (bytesToNumberBE(hash.subarray(0, 32)) +
+      bytesToNumberBE(parent.privateKey)) %
     CURVE_ORDER;
   if (childKeyNum === 0n) {
     throw new Error("Invalid child key");
@@ -199,6 +200,42 @@ export function serializeXpub(key: HDKeyMaterial): string {
   return serializeExtendedKey(XPUB_VERSION, key, keyData);
 }
 
+export type ExtendedPublicKey = {
+  depth: number;
+  parentFingerprint: number;
+  childIndex: number;
+  chainCode: Uint8Array;
+  publicKey: Uint8Array;
+};
+
+/** Parse a mainnet xpub (Base58Check) into public key material. */
+export function parseExtendedPublicKey(xpub: string): ExtendedPublicKey {
+  const payload = base58CheckDecode(xpub);
+  if (payload.length !== 78) {
+    throw new Error("Extended public key must be 78 bytes");
+  }
+  const view = new DataView(
+    payload.buffer,
+    payload.byteOffset,
+    payload.byteLength,
+  );
+  const version = view.getUint32(0, false);
+  if (version !== XPUB_VERSION) {
+    throw new Error("Expected a mainnet xpub");
+  }
+  const publicKey = payload.subarray(45, 78);
+  if (publicKey[0] !== 0x02 && publicKey[0] !== 0x03) {
+    throw new Error("xpub payload must contain a compressed public key");
+  }
+  return {
+    depth: payload[4]!,
+    parentFingerprint: view.getUint32(5, false),
+    childIndex: view.getUint32(9, false),
+    chainCode: payload.subarray(13, 45),
+    publicKey,
+  };
+}
+
 function truncateMiddle(value: string, head = 16, tail = 16): string {
   if (value.length <= head + tail + 1) return value;
   return `${value.slice(0, head)}…${value.slice(-tail)}`;
@@ -226,7 +263,8 @@ function deriveAlongPath(
   });
   trace.push({
     title: "HMAC-SHA512 master",
-    description: 'HMAC-SHA512 with key "Bitcoin seed" splits into private key and chain code.',
+    description:
+      'HMAC-SHA512 with key "Bitcoin seed" splits into private key and chain code.',
     operation: "HMAC-SHA512",
     inputs: { tag: "Bitcoin seed" },
     output: {
@@ -237,7 +275,8 @@ function deriveAlongPath(
   });
   trace.push({
     title: "Master public key and fingerprint",
-    description: "The fingerprint is the first four bytes of HASH160 of the compressed public key.",
+    description:
+      "The fingerprint is the first four bytes of HASH160 of the compressed public key.",
     operation: "secp256k1 + HASH160",
     inputs: {},
     output: {
@@ -302,7 +341,10 @@ function deriveAlongPath(
   };
 }
 
-function hardenedStepDescription(index: number, depthAlongPath: number): string {
+function hardenedStepDescription(
+  index: number,
+  depthAlongPath: number,
+): string {
   const label = pathSegmentLabel(index);
   if (label === "86'") {
     return "Purpose 86' selects BIP-86 Taproot key-path wallets.";

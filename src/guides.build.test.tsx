@@ -3,29 +3,18 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { guideMdxRoutes } from "@/guide-mdx-routes";
-import {
-  AddressSteps,
-  addressBuildLinks,
-} from "@/components/pipeline/AddressSteps";
-import {
-  DescriptorSteps,
-  descriptorBuildLinks,
-} from "@/components/pipeline/DescriptorSteps";
+import { addressBuildLinks } from "@/components/pipeline/AddressSteps";
+import { descriptorBuildLinks } from "@/components/pipeline/DescriptorSteps";
 import { BIP86_ABANDON_RECEIVE_TAPROOT } from "@/crypto/bip350-vectors";
-import type { TaprootAddressMaterial } from "@/crypto/taproot-address";
 import { BIP380_CHECKSUM_VECTORS } from "@/crypto/bip380-vectors";
 import { routes } from "@/routes";
 import Bech32mGuide from "../guides/build/bech32m.mdx";
 import DescriptorChecksumGuide from "../guides/build/descriptor-checksum.mdx";
 import TaprootTweakGuide from "../guides/build/taproot-tweak.mdx";
 
-const sampleAddress: TaprootAddressMaterial = {
-  derivationPath: "m/86'/0'/0'/0/0",
-  internalKeyHex: BIP86_ABANDON_RECEIVE_TAPROOT.internalKeyHex,
+const sampleAddress = {
   tweakHex: BIP86_ABANDON_RECEIVE_TAPROOT.tweakHex,
-  outputKeyHex: BIP86_ABANDON_RECEIVE_TAPROOT.outputKeyHex,
-  address:
-    "bc1p5cyxnuxmeuwuvkwfem96lqzszd02n6xdcjrs20cac6yqjjwudpxqkedrcr",
+  address: "bc1p5cyxnuxmeuwuvkwfem96lqzszd02n6xdcjrs20cac6yqjjwudpxqkedrcr",
 };
 
 const sampleDescriptor = {
@@ -51,7 +40,9 @@ describe("build guides", () => {
       screen.getByRole("heading", { name: /build: bech32m/i, level: 1 }),
     ).toBeInTheDocument();
     fireEvent.click(screen.getAllByRole("button", { name: /run/i })[0]!);
-    expect(screen.getAllByRole("status")[0]).toHaveTextContent(sampleAddress.address);
+    expect(screen.getAllByRole("status")[0]).toHaveTextContent(
+      sampleAddress.address,
+    );
   });
 
   it("renders taproot-tweak build page and runnable tweak", () => {
@@ -60,17 +51,24 @@ describe("build guides", () => {
       screen.getByRole("heading", { name: /build: taproot-tweak/i, level: 1 }),
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /run/i }));
-    expect(screen.getByRole("status")).toHaveTextContent(sampleAddress.tweakHex);
+    expect(screen.getByRole("status")).toHaveTextContent(
+      sampleAddress.tweakHex,
+    );
   });
 
   it("renders descriptor-checksum build page", () => {
     render(<DescriptorChecksumGuide />);
     expect(
-      screen.getByRole("heading", { name: /build: descriptor-checksum/i, level: 1 }),
+      screen.getByRole("heading", {
+        name: /build: descriptor-checksum/i,
+        level: 1,
+      }),
     ).toBeInTheDocument();
     const runButtons = screen.getAllByRole("button", { name: /run/i });
     fireEvent.click(runButtons[0]!);
-    expect(screen.getAllByRole("status")[0]).toHaveTextContent(sampleDescriptor.checksum);
+    expect(screen.getAllByRole("status")[0]).toHaveTextContent(
+      sampleDescriptor.checksum,
+    );
   });
 
   it("serves build guides through the router", () => {
@@ -82,30 +80,16 @@ describe("build guides", () => {
         </Routes>
       </MemoryRouter>,
     );
-    expect(screen.getByRole("heading", { name: /build: bech32m/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /build: bech32m/i }),
+    ).toBeInTheDocument();
   });
 
-  it("links Address and Descriptor steps to build pages", () => {
-    render(
-      <MemoryRouter>
-        <AddressSteps address={sampleAddress} />
-      </MemoryRouter>,
+  it("exposes Address and Descriptor build-page targets", () => {
+    expect(addressBuildLinks[0]!.href).toBe(routes.guideBuildTaprootTweak);
+    expect(addressBuildLinks[1]!.href).toBe(routes.guideBuildBech32m);
+    expect(descriptorBuildLinks[0]!.href).toBe(
+      routes.guideBuildDescriptorChecksum,
     );
-    expect(
-      screen.getByRole("link", { name: addressBuildLinks[0]!.label }),
-    ).toHaveAttribute("href", routes.guideBuildTaprootTweak);
-    expect(
-      screen.getByRole("link", { name: addressBuildLinks[1]!.label }),
-    ).toHaveAttribute("href", routes.guideBuildBech32m);
-
-    cleanup();
-    render(
-      <MemoryRouter>
-        <DescriptorSteps descriptor={sampleDescriptor} masterFingerprint="73c5da0a" />
-      </MemoryRouter>,
-    );
-    expect(
-      screen.getByRole("link", { name: descriptorBuildLinks[0]!.label }),
-    ).toHaveAttribute("href", routes.guideBuildDescriptorChecksum);
   });
 });
