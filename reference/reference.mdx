@@ -1,0 +1,47 @@
+import {
+  Callout,
+  GuideArticle,
+  ReferenceSection,
+  TestVector,
+} from "reference-kit";
+import { referenceAnchorVector } from "crypto/reference-anchor-vector";
+
+<GuideArticle>
+
+# Reference
+
+Step-by-step explanation of the Taproot lab pipeline. Every value below comes from public test vectors — **never use them for real funds.**
+
+## On this page
+
+- [Entropy](#entropy)
+- [Mnemonic](#mnemonic)
+- [Seed](#seed)
+- [Account key](#account-key)
+- [Address](#address)
+- [Descriptor](#descriptor)
+
+<Callout title="Test vectors only">
+  This page is documentation scaffolding for ticket 02+. Numbers are checked against the same
+  `crypto/` code the lab runs in production.
+</Callout>
+
+<TestVector
+  name={referenceAnchorVector.name}
+  input={referenceAnchorVector.input}
+  expected={referenceAnchorVector.expected}
+/>
+
+<ReferenceSection id="entropy" title="Entropy" />
+
+<ReferenceSection id="mnemonic" title="Mnemonic" />
+
+<ReferenceSection id="seed" title="Seed" />
+
+<ReferenceSection id="account-key" title="Account key" />
+
+<ReferenceSection id="address" title="Address" />
+
+<ReferenceSection id="descriptor" title="Descriptor" />
+
+</GuideArticle>

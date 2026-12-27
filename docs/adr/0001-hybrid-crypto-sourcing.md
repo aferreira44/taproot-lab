@@ -1,3 +1,7 @@
+---
+status: superseded in part by ADR-0004
+---
+
 # Hybrid crypto sourcing: libraries for primitives, hand-written for the teaching core
 
 The lab uses audited `@scure/bip39`, `@scure/bip32`, `@noble/curves` and `@noble/hashes` for PBKDF2, HMAC-SHA512, secp256k1, tagged hashes, BIP-39 and BIP-32. Bech32m, the Taproot tweak and the descriptor checksum are written in this repo, because they are the pedagogical core and small enough to own. The Code tab and the Build pages show and run that same production code, so the code a reader sees is the code that runs.

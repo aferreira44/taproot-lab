@@ -5,7 +5,7 @@ A client-only interactive lab that teaches beginners how entropy becomes a Bitco
 ## Language
 
 **Pipeline**:
-The fixed chain of six Cards, from Entropy to Descriptor, where each Card's value is derived from the previous one.
+The fixed chain of six Cards, from Entropy to Descriptor, where each Card's values are derived from earlier Cards. The Address and the Descriptor both derive from the Account Key.
 _Avoid_: Flow, wizard, stepper
 
 **Card**:
@@ -57,17 +57,17 @@ Spending a Taproot output with a single signature from the Output Key. The only 
 _Avoid_: Simple spend
 
 **Script-path**:
-Spending a Taproot output by revealing a script from its script tree. Explained in the guide only; the lab never builds one.
+Spending a Taproot output by revealing a script from its script tree. Explained in the Reference only; the lab never builds one.
 _Avoid_: Advanced spend
 
 **Steps**:
-The expanded view of a Card listing the intermediate values that lead to its primary values.
+The expanded view of a Card: a numbered chain of rows, each naming an operation with its real inputs and output, starting from the previous Card's value and ending at the Card's primary values. Each row links to its section in the Reference.
 _Avoid_: Details, breakdown
 
-**Build page**:
-A Guide page under `/guide/build/*` that walks through one hand-written primitive and runs the same code the Pipeline uses.
-_Avoid_: Tutorial, demo
+**Reference**:
+The single page at `/reference` with one section per Card, explaining each stage in depth: its inputs, its transformation and the outputs the next Card consumes. It follows one fixed worked example.
+_Avoid_: Guide, docs, help, tutorial
 
-**Guide**:
-A dedicated route that holds the deep explanation of a concept, linked from a Card through its `Why` link.
-_Avoid_: Docs, tutorial, help
+**Build page**:
+A Reference subpage under `/reference/build/*` that walks through one hand-written primitive and runs the same code the Pipeline uses.
+_Avoid_: Tutorial, demo

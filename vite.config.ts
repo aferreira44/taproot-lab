@@ -66,7 +66,7 @@ export default defineConfig({
     alias: {
       "@": path.resolve(__dirname, "./src"),
       crypto: path.resolve(__dirname, "./crypto"),
-      "guide-kit": path.resolve(__dirname, "./guide-kit"),
+      "reference-kit": path.resolve(__dirname, "./reference-kit"),
     },
   },
   test: {
